@@ -1,0 +1,13 @@
+\section{Introduction}
+\label{sec:intro}
+
+Egocentric hand detection is a fundamental building block for wearable and head-mounted gesture interfaces. Accurate, low-latency localization of hands enables downstream tasks such as gesture recognition, action understanding, and interactive assistance. However, egocentric images present unique challenges: frequent self-occlusion, rapid motion blur, varied illumination, and diverse hand appearances.
+
+In this work, we adapt a compact RTMDet-based detector to the egocentric setting and present a pragmatic training recipe that is friendly to limited compute budgets. Our contributions are:
+- A lightweight adaptation of RTMDet tailored for egocentric hand localization with minimal architecture changes.
+- A reproducible subset selection and training protocol on the EgoHands dataset that emphasizes fast convergence and practical mAP gains under a short training budget.
+- An empirical study showing the trade-offs between model size, training epochs, and detection accuracy for real-time gesture scenarios.
+
+This paper focuses on practical trade-offs: we aim to keep the detector small and fast while retaining robust localization for downstream gesture modules. We demonstrate that careful pretraining, input-scaling strategies, and a short but well-tuned training schedule produce stable results on egocentric subsets without large compute budgets. Where appropriate, we contrast our setup with standard object detectors and prior egocentric studies.
+
+The remainder of the paper is organized as follows. \Cref{sec:related} reviews related work. \Cref{sec:method} describes model and data processing choices. \Cref{sec:exp} presents experiments and ablations. We conclude in \Cref{sec:conclusion}.

@@ -1,0 +1,2056 @@
+2026/04/22 13:07:38 - mmengine - INFO - 
+------------------------------------------------------------
+System environment:
+    sys.platform: win32
+    Python: 3.11.15 | packaged by Anaconda, Inc. | (main, Mar 11 2026, 17:12:15) [MSC v.1942 64 bit (AMD64)]
+    CUDA available: False
+    MUSA available: False
+    numpy_random_seed: 160939242
+    MSVC: 用于 x64 的 Microsoft (R) C/C++ 优化编译器 19.41.34120 版
+    GCC: n/a
+    PyTorch: 2.1.0+cpu
+    PyTorch compiling details: PyTorch built with:
+  - C++ Version: 199711
+  - MSVC 192930151
+  - Intel(R) Math Kernel Library Version 2020.0.2 Product Build 20200624 for Intel(R) 64 architecture applications
+  - Intel(R) MKL-DNN v3.1.1 (Git Hash 64f6bcbcbab628e96f33a62c3e975f8535a7bde4)
+  - OpenMP 2019
+  - LAPACK is enabled (usually provided by MKL)
+  - CPU capability usage: AVX512
+  - Build settings: BLAS_INFO=mkl, BUILD_TYPE=Release, CXX_COMPILER=C:/actions-runner/_work/pytorch/pytorch/builder/windows/tmp_bin/sccache-cl.exe, CXX_FLAGS=/DWIN32 /D_WINDOWS /GR /EHsc /bigobj /FS -DUSE_PTHREADPOOL -DNDEBUG -DUSE_KINETO -DLIBKINETO_NOCUPTI -DLIBKINETO_NOROCTRACER -DUSE_FBGEMM -DUSE_XNNPACK -DSYMBOLICATE_MOBILE_DEBUG_HANDLE /utf-8 /wd4624 /wd4068 /wd4067 /wd4267 /wd4661 /wd4717 /wd4244 /wd4804 /wd4273, LAPACK_INFO=mkl, PERF_WITH_AVX=1, PERF_WITH_AVX2=1, PERF_WITH_AVX512=1, TORCH_DISABLE_GPU_ASSERTS=OFF, TORCH_VERSION=2.1.0, USE_CUDA=0, USE_CUDNN=OFF, USE_EXCEPTION_PTR=1, USE_GFLAGS=OFF, USE_GLOG=OFF, USE_MKL=ON, USE_MKLDNN=ON, USE_MPI=OFF, USE_NCCL=OFF, USE_NNPACK=OFF, USE_OPENMP=ON, USE_ROCM=OFF, 
+
+    TorchVision: 0.16.0+cpu
+    OpenCV: 4.11.0
+    MMEngine: 0.10.7
+
+Runtime environment:
+    cudnn_benchmark: False
+    dist_cfg: {'backend': 'nccl'}
+    mp_cfg: {'mp_start_method': 'fork', 'opencv_num_threads': 0}
+    seed: 160939242
+    Distributed launcher: none
+    Distributed training: False
+    GPU number: 1
+------------------------------------------------------------
+
+2026/04/22 13:07:39 - mmengine - INFO - Config:
+auto_scale_lr = dict(base_batch_size=16, enable=False)
+backend_args = None
+base_lr = 0.004
+checkpoint = 'https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth'
+classes = ('hand', )
+custom_hooks = [
+    dict(
+        ema_type='ExpMomentumEMA',
+        momentum=0.0002,
+        priority=49,
+        type='EMAHook',
+        update_buffers=True),
+    dict(
+        switch_epoch=280,
+        switch_pipeline=[
+            dict(backend_args=None, type='LoadImageFromFile'),
+            dict(type='LoadAnnotations', with_bbox=True),
+            dict(
+                keep_ratio=True,
+                ratio_range=(
+                    0.5,
+                    2.0,
+                ),
+                scale=(
+                    640,
+                    640,
+                ),
+                type='RandomResize'),
+            dict(crop_size=(
+                640,
+                640,
+            ), type='RandomCrop'),
+            dict(type='YOLOXHSVRandomAug'),
+            dict(prob=0.5, type='RandomFlip'),
+            dict(
+                pad_val=dict(img=(
+                    114,
+                    114,
+                    114,
+                )),
+                size=(
+                    640,
+                    640,
+                ),
+                type='Pad'),
+            dict(type='PackDetInputs'),
+        ],
+        type='PipelineSwitchHook'),
+]
+data_root = 'E:/RedBook/data/egohands/'
+dataset_type = 'CocoDataset'
+default_hooks = dict(
+    checkpoint=dict(
+        interval=1,
+        max_keep_ckpts=3,
+        save_best='egohands/bbox_mAP',
+        type='CheckpointHook'),
+    logger=dict(interval=20, type='LoggerHook'),
+    param_scheduler=dict(type='ParamSchedulerHook'),
+    sampler_seed=dict(type='DistSamplerSeedHook'),
+    timer=dict(type='IterTimerHook'),
+    visualization=dict(type='DetVisualizationHook'))
+default_scope = 'mmdet'
+env_cfg = dict(
+    cudnn_benchmark=False,
+    dist_cfg=dict(backend='nccl'),
+    mp_cfg=dict(mp_start_method='fork', opencv_num_threads=0))
+img_scales = [
+    (
+        640,
+        640,
+    ),
+    (
+        320,
+        320,
+    ),
+    (
+        960,
+        960,
+    ),
+]
+interval = 10
+launcher = 'none'
+load_from = './demonstration_handdetection/mmdet_weights/rtmdet_tiny_8xb32-300e_coco_20220902_112414-78e30dcc.pth'
+log_level = 'INFO'
+log_processor = dict(by_epoch=True, type='LogProcessor', window_size=50)
+max_epochs = 6
+metainfo = dict(classes=('hand', ))
+model = dict(
+    backbone=dict(
+        act_cfg=dict(inplace=True, type='SiLU'),
+        arch='P5',
+        channel_attention=True,
+        deepen_factor=0.167,
+        expand_ratio=0.5,
+        init_cfg=dict(
+            checkpoint=
+            'https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth',
+            prefix='backbone.',
+            type='Pretrained'),
+        norm_cfg=dict(type='SyncBN'),
+        type='CSPNeXt',
+        widen_factor=0.375),
+    bbox_head=dict(
+        act_cfg=dict(inplace=True, type='SiLU'),
+        anchor_generator=dict(
+            offset=0, strides=[
+                8,
+                16,
+                32,
+            ], type='MlvlPointGenerator'),
+        bbox_coder=dict(type='DistancePointBBoxCoder'),
+        exp_on_reg=False,
+        feat_channels=96,
+        in_channels=96,
+        loss_bbox=dict(loss_weight=2.0, type='GIoULoss'),
+        loss_cls=dict(
+            beta=2.0,
+            loss_weight=1.0,
+            type='QualityFocalLoss',
+            use_sigmoid=True),
+        norm_cfg=dict(type='SyncBN'),
+        num_classes=1,
+        pred_kernel_size=1,
+        share_conv=True,
+        stacked_convs=2,
+        type='RTMDetSepBNHead',
+        with_objectness=False),
+    data_preprocessor=dict(
+        batch_augments=None,
+        bgr_to_rgb=False,
+        mean=[
+            103.53,
+            116.28,
+            123.675,
+        ],
+        std=[
+            57.375,
+            57.12,
+            58.395,
+        ],
+        type='DetDataPreprocessor'),
+    neck=dict(
+        act_cfg=dict(inplace=True, type='SiLU'),
+        expand_ratio=0.5,
+        in_channels=[
+            96,
+            192,
+            384,
+        ],
+        norm_cfg=dict(type='SyncBN'),
+        num_csp_blocks=1,
+        out_channels=96,
+        type='CSPNeXtPAFPN'),
+    test_cfg=dict(
+        max_per_img=300,
+        min_bbox_size=0,
+        nms=dict(iou_threshold=0.65, type='nms'),
+        nms_pre=30000,
+        score_thr=0.001),
+    train_cfg=dict(
+        allowed_border=-1,
+        assigner=dict(topk=13, type='DynamicSoftLabelAssigner'),
+        debug=False,
+        pos_weight=-1),
+    type='RTMDet')
+optim_wrapper = dict(
+    optimizer=dict(lr=0.004, type='AdamW', weight_decay=0.05),
+    paramwise_cfg=dict(
+        bias_decay_mult=0, bypass_duplicate=True, norm_decay_mult=0),
+    type='OptimWrapper')
+param_scheduler = [
+    dict(
+        begin=0, by_epoch=False, end=1000, start_factor=1e-05,
+        type='LinearLR'),
+    dict(
+        T_max=150,
+        begin=150,
+        by_epoch=True,
+        convert_to_iter_based=True,
+        end=300,
+        eta_min=0.0002,
+        type='CosineAnnealingLR'),
+]
+resume = False
+stage2_num_epochs = 20
+test_cfg = dict(type='TestLoop')
+test_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        ann_file=
+        'E:/RedBook/work_dirs/rtmdet_tiny_egohands_2000_6ep/subset_annotations/instances_val_subset400.json',
+        backend_args=None,
+        data_prefix=dict(img=''),
+        data_root='E:/RedBook/data/egohands/',
+        metainfo=dict(classes=('hand', )),
+        pipeline=[
+            dict(backend_args=None, type='LoadImageFromFile'),
+            dict(keep_ratio=True, scale=(
+                640,
+                640,
+            ), type='Resize'),
+            dict(
+                pad_val=dict(img=(
+                    114,
+                    114,
+                    114,
+                )),
+                size=(
+                    640,
+                    640,
+                ),
+                type='Pad'),
+            dict(type='LoadAnnotations', with_bbox=True),
+            dict(
+                meta_keys=(
+                    'img_id',
+                    'img_path',
+                    'ori_shape',
+                    'img_shape',
+                    'scale_factor',
+                ),
+                type='PackDetInputs'),
+        ],
+        test_mode=True,
+        type='CocoDataset'),
+    drop_last=False,
+    num_workers=0,
+    persistent_workers=False,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+test_evaluator = dict(
+    ann_file=
+    'E:/RedBook/work_dirs/rtmdet_tiny_egohands_2000_6ep/subset_annotations/instances_val_subset400.json',
+    backend_args=None,
+    format_only=False,
+    metric='bbox',
+    prefix='egohands',
+    proposal_nums=(
+        100,
+        1,
+        10,
+    ),
+    type='CocoMetric')
+test_pipeline = [
+    dict(backend_args=None, type='LoadImageFromFile'),
+    dict(keep_ratio=True, scale=(
+        640,
+        640,
+    ), type='Resize'),
+    dict(pad_val=dict(img=(
+        114,
+        114,
+        114,
+    )), size=(
+        640,
+        640,
+    ), type='Pad'),
+    dict(type='LoadAnnotations', with_bbox=True),
+    dict(
+        meta_keys=(
+            'img_id',
+            'img_path',
+            'ori_shape',
+            'img_shape',
+            'scale_factor',
+        ),
+        type='PackDetInputs'),
+]
+train_cfg = dict(
+    dynamic_intervals=[
+        (
+            280,
+            1,
+        ),
+    ],
+    max_epochs=6,
+    type='EpochBasedTrainLoop',
+    val_interval=1)
+train_dataloader = dict(
+    batch_sampler=None,
+    batch_size=2,
+    dataset=dict(
+        ann_file=
+        'E:/RedBook/work_dirs/rtmdet_tiny_egohands_2000_6ep/subset_annotations/instances_train_subset2000.json',
+        backend_args=None,
+        data_prefix=dict(img=''),
+        data_root='E:/RedBook/data/egohands/',
+        filter_cfg=dict(filter_empty_gt=True, min_size=32),
+        metainfo=dict(classes=('hand', )),
+        pipeline=[
+            dict(backend_args=None, type='LoadImageFromFile'),
+            dict(type='LoadAnnotations', with_bbox=True),
+            dict(
+                img_scale=(
+                    640,
+                    640,
+                ),
+                max_cached_images=20,
+                pad_val=114.0,
+                random_pop=False,
+                type='CachedMosaic'),
+            dict(
+                keep_ratio=True,
+                ratio_range=(
+                    0.5,
+                    2.0,
+                ),
+                scale=(
+                    1280,
+                    1280,
+                ),
+                type='RandomResize'),
+            dict(crop_size=(
+                640,
+                640,
+            ), type='RandomCrop'),
+            dict(type='YOLOXHSVRandomAug'),
+            dict(prob=0.5, type='RandomFlip'),
+            dict(
+                pad_val=dict(img=(
+                    114,
+                    114,
+                    114,
+                )),
+                size=(
+                    640,
+                    640,
+                ),
+                type='Pad'),
+            dict(
+                img_scale=(
+                    640,
+                    640,
+                ),
+                max_cached_images=10,
+                pad_val=(
+                    114,
+                    114,
+                    114,
+                ),
+                prob=0.5,
+                random_pop=False,
+                ratio_range=(
+                    1.0,
+                    1.0,
+                ),
+                type='CachedMixUp'),
+            dict(type='PackDetInputs'),
+        ],
+        type='CocoDataset'),
+    num_workers=0,
+    persistent_workers=False,
+    pin_memory=True,
+    sampler=dict(shuffle=True, type='DefaultSampler'))
+train_pipeline = [
+    dict(backend_args=None, type='LoadImageFromFile'),
+    dict(type='LoadAnnotations', with_bbox=True),
+    dict(
+        img_scale=(
+            640,
+            640,
+        ),
+        max_cached_images=20,
+        pad_val=114.0,
+        random_pop=False,
+        type='CachedMosaic'),
+    dict(
+        keep_ratio=True,
+        ratio_range=(
+            0.5,
+            2.0,
+        ),
+        scale=(
+            1280,
+            1280,
+        ),
+        type='RandomResize'),
+    dict(crop_size=(
+        640,
+        640,
+    ), type='RandomCrop'),
+    dict(type='YOLOXHSVRandomAug'),
+    dict(prob=0.5, type='RandomFlip'),
+    dict(pad_val=dict(img=(
+        114,
+        114,
+        114,
+    )), size=(
+        640,
+        640,
+    ), type='Pad'),
+    dict(
+        img_scale=(
+            640,
+            640,
+        ),
+        max_cached_images=10,
+        pad_val=(
+            114,
+            114,
+            114,
+        ),
+        prob=0.5,
+        random_pop=False,
+        ratio_range=(
+            1.0,
+            1.0,
+        ),
+        type='CachedMixUp'),
+    dict(type='PackDetInputs'),
+]
+train_pipeline_stage2 = [
+    dict(backend_args=None, type='LoadImageFromFile'),
+    dict(type='LoadAnnotations', with_bbox=True),
+    dict(
+        keep_ratio=True,
+        ratio_range=(
+            0.5,
+            2.0,
+        ),
+        scale=(
+            640,
+            640,
+        ),
+        type='RandomResize'),
+    dict(crop_size=(
+        640,
+        640,
+    ), type='RandomCrop'),
+    dict(type='YOLOXHSVRandomAug'),
+    dict(prob=0.5, type='RandomFlip'),
+    dict(pad_val=dict(img=(
+        114,
+        114,
+        114,
+    )), size=(
+        640,
+        640,
+    ), type='Pad'),
+    dict(type='PackDetInputs'),
+]
+tta_model = dict(
+    tta_cfg=dict(max_per_img=100, nms=dict(iou_threshold=0.6, type='nms')),
+    type='DetTTAModel')
+tta_pipeline = [
+    dict(backend_args=None, type='LoadImageFromFile'),
+    dict(
+        transforms=[
+            [
+                dict(keep_ratio=True, scale=(
+                    640,
+                    640,
+                ), type='Resize'),
+                dict(keep_ratio=True, scale=(
+                    320,
+                    320,
+                ), type='Resize'),
+                dict(keep_ratio=True, scale=(
+                    960,
+                    960,
+                ), type='Resize'),
+            ],
+            [
+                dict(prob=1.0, type='RandomFlip'),
+                dict(prob=0.0, type='RandomFlip'),
+            ],
+            [
+                dict(
+                    pad_val=dict(img=(
+                        114,
+                        114,
+                        114,
+                    )),
+                    size=(
+                        960,
+                        960,
+                    ),
+                    type='Pad'),
+            ],
+            [
+                dict(type='LoadAnnotations', with_bbox=True),
+            ],
+            [
+                dict(
+                    meta_keys=(
+                        'img_id',
+                        'img_path',
+                        'ori_shape',
+                        'img_shape',
+                        'scale_factor',
+                        'flip',
+                        'flip_direction',
+                    ),
+                    type='PackDetInputs'),
+            ],
+        ],
+        type='TestTimeAug'),
+]
+val_cfg = dict(type='ValLoop')
+val_dataloader = dict(
+    batch_size=1,
+    dataset=dict(
+        ann_file=
+        'E:/RedBook/work_dirs/rtmdet_tiny_egohands_2000_6ep/subset_annotations/instances_val_subset400.json',
+        backend_args=None,
+        data_prefix=dict(img=''),
+        data_root='E:/RedBook/data/egohands/',
+        metainfo=dict(classes=('hand', )),
+        pipeline=[
+            dict(backend_args=None, type='LoadImageFromFile'),
+            dict(keep_ratio=True, scale=(
+                640,
+                640,
+            ), type='Resize'),
+            dict(
+                pad_val=dict(img=(
+                    114,
+                    114,
+                    114,
+                )),
+                size=(
+                    640,
+                    640,
+                ),
+                type='Pad'),
+            dict(type='LoadAnnotations', with_bbox=True),
+            dict(
+                meta_keys=(
+                    'img_id',
+                    'img_path',
+                    'ori_shape',
+                    'img_shape',
+                    'scale_factor',
+                ),
+                type='PackDetInputs'),
+        ],
+        test_mode=True,
+        type='CocoDataset'),
+    drop_last=False,
+    num_workers=0,
+    persistent_workers=False,
+    sampler=dict(shuffle=False, type='DefaultSampler'))
+val_evaluator = dict(
+    ann_file=
+    'E:/RedBook/work_dirs/rtmdet_tiny_egohands_2000_6ep/subset_annotations/instances_val_subset400.json',
+    backend_args=None,
+    format_only=False,
+    metric='bbox',
+    prefix='egohands',
+    proposal_nums=(
+        100,
+        1,
+        10,
+    ),
+    type='CocoMetric')
+vis_backends = [
+    dict(type='LocalVisBackend'),
+]
+visualizer = dict(
+    name='visualizer',
+    type='DetLocalVisualizer',
+    vis_backends=[
+        dict(type='LocalVisBackend'),
+    ])
+work_dir = 'E:\\RedBook\\work_dirs\\rtmdet_tiny_egohands_2000_6ep'
+
+2026/04/22 13:07:40 - mmengine - INFO - Distributed training is not used, all SyncBatchNorm (SyncBN) layers in the model will be automatically reverted to BatchNormXd layers if they are used.
+2026/04/22 13:07:40 - mmengine - INFO - Hooks will be executed in the following order:
+before_run:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(49          ) EMAHook                            
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_load_checkpoint:
+(49          ) EMAHook                            
+ -------------------- 
+before_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(49          ) EMAHook                            
+(NORMAL      ) IterTimerHook                      
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_train_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) DistSamplerSeedHook                
+(NORMAL      ) PipelineSwitchHook                 
+ -------------------- 
+before_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_train_iter:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(49          ) EMAHook                            
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_train_epoch:
+(NORMAL      ) IterTimerHook                      
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_val_epoch:
+(49          ) EMAHook                            
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_val_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_val_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) DetVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_val_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(49          ) EMAHook                            
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+(LOW         ) ParamSchedulerHook                 
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+after_val:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_save_checkpoint:
+(49          ) EMAHook                            
+ -------------------- 
+after_train:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(VERY_LOW    ) CheckpointHook                     
+ -------------------- 
+before_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+before_test_epoch:
+(49          ) EMAHook                            
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+before_test_iter:
+(NORMAL      ) IterTimerHook                      
+ -------------------- 
+after_test_iter:
+(NORMAL      ) IterTimerHook                      
+(NORMAL      ) DetVisualizationHook               
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test_epoch:
+(VERY_HIGH   ) RuntimeInfoHook                    
+(49          ) EMAHook                            
+(NORMAL      ) IterTimerHook                      
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+after_test:
+(VERY_HIGH   ) RuntimeInfoHook                    
+ -------------------- 
+after_run:
+(BELOW_NORMAL) LoggerHook                         
+ -------------------- 
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stem.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stem.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stem.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stem.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stem.2.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stem.2.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage1.1.attention.fc.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage2.1.attention.fc.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage3.1.attention.fc.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.1.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.1.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.1.conv2.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.1.conv2.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- backbone.stage4.2.attention.fc.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.reduce_layers.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.reduce_layers.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.reduce_layers.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.reduce_layers.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.0.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.top_down_blocks.1.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.downsamples.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.downsamples.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.downsamples.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.downsamples.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.0.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.main_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.main_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.short_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.short_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.final_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.final_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.blocks.0.conv1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.blocks.0.conv1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.blocks.0.conv2.depthwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.blocks.0.conv2.depthwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.blocks.0.conv2.pointwise_conv.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.bottom_up_blocks.1.blocks.0.conv2.pointwise_conv.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.out_convs.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.out_convs.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.out_convs.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.out_convs.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.out_convs.2.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- neck.out_convs.2.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.0.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.0.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.0.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.0.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.cls_convs.1.0.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.1.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.1.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.cls_convs.1.1.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.1.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.1.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.cls_convs.2.0.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.2.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.2.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.cls_convs.2.1.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.2.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.cls_convs.2.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.0.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.0.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.0.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.0.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.reg_convs.1.0.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.1.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.1.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.reg_convs.1.1.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.1.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.1.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.reg_convs.2.0.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.2.0.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.2.0.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - WARNING - bbox_head.reg_convs.2.1.conv is duplicate. It is skipped since bypass_duplicate=True
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.2.1.bn.weight:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.reg_convs.2.1.bn.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.rtm_cls.0.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.rtm_cls.1.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.rtm_cls.2.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.rtm_reg.0.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.rtm_reg.1.bias:weight_decay=0.0
+2026/04/22 13:07:43 - mmengine - INFO - paramwise_options -- bbox_head.rtm_reg.2.bias:weight_decay=0.0
+2026/04/22 13:07:44 - mmengine - INFO - load backbone. in model from: https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth
+Name of parameter - Initialization information
+
+backbone.stem.0.conv.weight - torch.Size([12, 3, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.0.bn.weight - torch.Size([12]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.0.bn.bias - torch.Size([12]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.1.conv.weight - torch.Size([12, 12, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.1.bn.weight - torch.Size([12]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.1.bn.bias - torch.Size([12]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.2.conv.weight - torch.Size([24, 12, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.2.bn.weight - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stem.2.bn.bias - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.0.conv.weight - torch.Size([48, 24, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.0.bn.weight - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.0.bn.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.main_conv.conv.weight - torch.Size([24, 48, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.main_conv.bn.weight - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.main_conv.bn.bias - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.short_conv.conv.weight - torch.Size([24, 48, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.short_conv.bn.weight - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.short_conv.bn.bias - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.final_conv.conv.weight - torch.Size([48, 48, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.final_conv.bn.weight - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.final_conv.bn.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv1.conv.weight - torch.Size([24, 24, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv1.bn.weight - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv1.bn.bias - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([24, 1, 5, 5]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([24, 24, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([24]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.attention.fc.weight - torch.Size([48, 48, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage1.1.attention.fc.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.0.conv.weight - torch.Size([96, 48, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.0.bn.weight - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.0.bn.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.main_conv.conv.weight - torch.Size([48, 96, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.main_conv.bn.weight - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.main_conv.bn.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.short_conv.conv.weight - torch.Size([48, 96, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.short_conv.bn.weight - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.short_conv.bn.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.final_conv.conv.weight - torch.Size([96, 96, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.final_conv.bn.weight - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.final_conv.bn.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv1.conv.weight - torch.Size([48, 48, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv1.bn.weight - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv1.bn.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([48, 1, 5, 5]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([48, 48, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([48]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.attention.fc.weight - torch.Size([96, 96, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage2.1.attention.fc.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.0.conv.weight - torch.Size([192, 96, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.0.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.0.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.main_conv.conv.weight - torch.Size([96, 192, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.main_conv.bn.weight - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.main_conv.bn.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.short_conv.conv.weight - torch.Size([96, 192, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.short_conv.bn.weight - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.short_conv.bn.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.final_conv.conv.weight - torch.Size([192, 192, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.final_conv.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.final_conv.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv1.conv.weight - torch.Size([96, 96, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv1.bn.weight - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv1.bn.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([96, 1, 5, 5]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([96, 96, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([96]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.attention.fc.weight - torch.Size([192, 192, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage3.1.attention.fc.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.0.conv.weight - torch.Size([384, 192, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.0.bn.weight - torch.Size([384]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.0.bn.bias - torch.Size([384]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.1.conv1.conv.weight - torch.Size([192, 384, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.1.conv1.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.1.conv1.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.1.conv2.conv.weight - torch.Size([384, 768, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.1.conv2.bn.weight - torch.Size([384]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.1.conv2.bn.bias - torch.Size([384]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.main_conv.conv.weight - torch.Size([192, 384, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.main_conv.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.main_conv.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.short_conv.conv.weight - torch.Size([192, 384, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.short_conv.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.short_conv.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.final_conv.conv.weight - torch.Size([384, 384, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.final_conv.bn.weight - torch.Size([384]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.final_conv.bn.bias - torch.Size([384]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv1.conv.weight - torch.Size([192, 192, 3, 3]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv1.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv1.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([192, 1, 5, 5]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([192, 192, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([192]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.attention.fc.weight - torch.Size([384, 384, 1, 1]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+backbone.stage4.2.attention.fc.bias - torch.Size([384]): 
+PretrainedInit: load from https://download.openmmlab.com/mmdetection/v3.0/rtmdet/cspnext_rsb_pretrain/cspnext-tiny_imagenet_600e.pth 
+
+neck.reduce_layers.0.conv.weight - torch.Size([192, 384, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.reduce_layers.0.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.reduce_layers.0.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.reduce_layers.1.conv.weight - torch.Size([96, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.reduce_layers.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.reduce_layers.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.main_conv.conv.weight - torch.Size([96, 384, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.0.main_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.main_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.short_conv.conv.weight - torch.Size([96, 384, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.0.short_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.short_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.final_conv.conv.weight - torch.Size([192, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.0.final_conv.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.final_conv.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.blocks.0.conv1.conv.weight - torch.Size([96, 96, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.0.blocks.0.conv1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.blocks.0.conv1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([96, 1, 5, 5]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.0.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([96, 96, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.0.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.0.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.main_conv.conv.weight - torch.Size([48, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.1.main_conv.bn.weight - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.main_conv.bn.bias - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.short_conv.conv.weight - torch.Size([48, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.1.short_conv.bn.weight - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.short_conv.bn.bias - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.final_conv.conv.weight - torch.Size([96, 96, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.1.final_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.final_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.blocks.0.conv1.conv.weight - torch.Size([48, 48, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.1.blocks.0.conv1.bn.weight - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.blocks.0.conv1.bn.bias - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([48, 1, 5, 5]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.1.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([48, 48, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.top_down_blocks.1.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.top_down_blocks.1.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([48]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.downsamples.0.conv.weight - torch.Size([96, 96, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.downsamples.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.downsamples.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.downsamples.1.conv.weight - torch.Size([192, 192, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.downsamples.1.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.downsamples.1.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.main_conv.conv.weight - torch.Size([96, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.0.main_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.main_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.short_conv.conv.weight - torch.Size([96, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.0.short_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.short_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.final_conv.conv.weight - torch.Size([192, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.0.final_conv.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.final_conv.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.blocks.0.conv1.conv.weight - torch.Size([96, 96, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.0.blocks.0.conv1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.blocks.0.conv1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([96, 1, 5, 5]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.0.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([96, 96, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.0.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.0.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.main_conv.conv.weight - torch.Size([192, 384, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.1.main_conv.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.main_conv.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.short_conv.conv.weight - torch.Size([192, 384, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.1.short_conv.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.short_conv.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.final_conv.conv.weight - torch.Size([384, 384, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.1.final_conv.bn.weight - torch.Size([384]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.final_conv.bn.bias - torch.Size([384]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.blocks.0.conv1.conv.weight - torch.Size([192, 192, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.1.blocks.0.conv1.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.blocks.0.conv1.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.blocks.0.conv2.depthwise_conv.conv.weight - torch.Size([192, 1, 5, 5]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.1.blocks.0.conv2.depthwise_conv.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.blocks.0.conv2.depthwise_conv.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.blocks.0.conv2.pointwise_conv.conv.weight - torch.Size([192, 192, 1, 1]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.bottom_up_blocks.1.blocks.0.conv2.pointwise_conv.bn.weight - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.bottom_up_blocks.1.blocks.0.conv2.pointwise_conv.bn.bias - torch.Size([192]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.out_convs.0.conv.weight - torch.Size([96, 96, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.out_convs.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.out_convs.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.out_convs.1.conv.weight - torch.Size([96, 192, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.out_convs.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.out_convs.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.out_convs.2.conv.weight - torch.Size([96, 384, 3, 3]): 
+KaimingInit: a=2.23606797749979, mode=fan_in, nonlinearity=leaky_relu, distribution =uniform, bias=0 
+
+neck.out_convs.2.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+neck.out_convs.2.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.0.0.conv.weight - torch.Size([96, 96, 3, 3]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.cls_convs.0.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.0.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.0.1.conv.weight - torch.Size([96, 96, 3, 3]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.cls_convs.0.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.0.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.1.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.1.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.1.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.1.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.2.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.2.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.2.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.cls_convs.2.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.0.0.conv.weight - torch.Size([96, 96, 3, 3]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.reg_convs.0.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.0.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.0.1.conv.weight - torch.Size([96, 96, 3, 3]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.reg_convs.0.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.0.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.1.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.1.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.1.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.1.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.2.0.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.2.0.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.2.1.bn.weight - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.reg_convs.2.1.bn.bias - torch.Size([96]): 
+The value is the same before and after calling `init_weights` of RTMDet  
+
+bbox_head.rtm_cls.0.weight - torch.Size([1, 96, 1, 1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_cls.0.bias - torch.Size([1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_cls.1.weight - torch.Size([1, 96, 1, 1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_cls.1.bias - torch.Size([1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_cls.2.weight - torch.Size([1, 96, 1, 1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_cls.2.bias - torch.Size([1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_reg.0.weight - torch.Size([4, 96, 1, 1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_reg.0.bias - torch.Size([4]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_reg.1.weight - torch.Size([4, 96, 1, 1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_reg.1.bias - torch.Size([4]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_reg.2.weight - torch.Size([4, 96, 1, 1]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+
+bbox_head.rtm_reg.2.bias - torch.Size([4]): 
+Initialized by user-defined `init_weights` in RTMDetSepBNHead  
+2026/04/22 13:07:44 - mmengine - INFO - Load checkpoint from ./demonstration_handdetection/mmdet_weights/rtmdet_tiny_8xb32-300e_coco_20220902_112414-78e30dcc.pth
+2026/04/22 13:07:44 - mmengine - WARNING - "FileClient" will be deprecated in future. Please use io functions in https://mmengine.readthedocs.io/en/latest/api/fileio.html#file-io
+2026/04/22 13:07:44 - mmengine - WARNING - "HardDiskBackend" is the alias of "LocalBackend" and the former will be deprecated in future.
+2026/04/22 13:07:44 - mmengine - INFO - Checkpoints will be saved to E:\RedBook\work_dirs\rtmdet_tiny_egohands_2000_6ep.
+2026/04/22 13:08:20 - mmengine - INFO - Epoch(train) [1][  20/1000]  base_lr: 7.6115e-05 lr: 7.6115e-05  eta: 2:59:13  time: 1.7983  data_time: 0.1834  loss: 2.5276  loss_cls: 1.7454  loss_bbox: 0.7822
+2026/04/22 13:08:53 - mmengine - INFO - Epoch(train) [1][  40/1000]  base_lr: 1.5619e-04 lr: 1.5619e-04  eta: 2:50:25  time: 1.7157  data_time: 0.1722  loss: 2.5559  loss_cls: 1.8158  loss_bbox: 0.7401
+2026/04/22 13:09:28 - mmengine - INFO - Epoch(train) [1][  60/1000]  base_lr: 2.3627e-04 lr: 2.3627e-04  eta: 2:51:16  time: 1.7250  data_time: 0.1846  loss: 2.4197  loss_cls: 1.7459  loss_bbox: 0.6738
+2026/04/22 13:10:02 - mmengine - INFO - Epoch(train) [1][  80/1000]  base_lr: 3.1635e-04 lr: 3.1635e-04  eta: 2:50:04  time: 1.7121  data_time: 0.1828  loss: 1.9656  loss_cls: 1.3871  loss_bbox: 0.5784
+2026/04/22 13:10:37 - mmengine - INFO - Epoch(train) [1][ 100/1000]  base_lr: 3.9643e-04 lr: 3.9643e-04  eta: 2:49:54  time: 1.7194  data_time: 0.1796  loss: 1.4296  loss_cls: 0.9374  loss_bbox: 0.4921
+2026/04/22 13:11:12 - mmengine - INFO - Epoch(train) [1][ 120/1000]  base_lr: 4.7651e-04 lr: 4.7651e-04  eta: 2:49:28  time: 1.7325  data_time: 0.1811  loss: 1.1057  loss_cls: 0.6574  loss_bbox: 0.4483
+2026/04/22 13:11:46 - mmengine - INFO - Epoch(train) [1][ 140/1000]  base_lr: 5.5659e-04 lr: 5.5659e-04  eta: 2:48:44  time: 1.7360  data_time: 0.1810  loss: 1.0003  loss_cls: 0.5699  loss_bbox: 0.4303
+2026/04/22 13:12:19 - mmengine - INFO - Epoch(train) [1][ 160/1000]  base_lr: 6.3667e-04 lr: 6.3667e-04  eta: 2:47:19  time: 1.7056  data_time: 0.1722  loss: 0.9634  loss_cls: 0.5432  loss_bbox: 0.4201
+2026/04/22 13:12:52 - mmengine - INFO - Epoch(train) [1][ 180/1000]  base_lr: 7.1675e-04 lr: 7.1675e-04  eta: 2:45:51  time: 1.6624  data_time: 0.1641  loss: 0.9245  loss_cls: 0.5255  loss_bbox: 0.3990
+2026/04/22 13:13:26 - mmengine - INFO - Epoch(train) [1][ 200/1000]  base_lr: 7.9683e-04 lr: 7.9683e-04  eta: 2:44:56  time: 1.6600  data_time: 0.1684  loss: 0.9042  loss_cls: 0.5173  loss_bbox: 0.3869
+2026/04/22 13:13:59 - mmengine - INFO - Epoch(train) [1][ 220/1000]  base_lr: 8.7691e-04 lr: 8.7691e-04  eta: 2:43:53  time: 1.6597  data_time: 0.1701  loss: 0.8584  loss_cls: 0.4757  loss_bbox: 0.3828
+2026/04/22 13:14:36 - mmengine - INFO - Epoch(train) [1][ 240/1000]  base_lr: 9.5699e-04 lr: 9.5699e-04  eta: 2:44:52  time: 1.7489  data_time: 0.1797  loss: 0.8202  loss_cls: 0.4368  loss_bbox: 0.3834
+2026/04/22 13:15:14 - mmengine - INFO - Epoch(train) [1][ 260/1000]  base_lr: 1.0371e-03 lr: 1.0371e-03  eta: 2:45:20  time: 1.8318  data_time: 0.1807  loss: 0.9707  loss_cls: 0.5656  loss_bbox: 0.4052
+2026/04/22 13:15:47 - mmengine - INFO - Epoch(train) [1][ 280/1000]  base_lr: 1.1171e-03 lr: 1.1171e-03  eta: 2:44:17  time: 1.8241  data_time: 0.1850  loss: 1.0371  loss_cls: 0.6006  loss_bbox: 0.4365
+2026/04/22 13:16:21 - mmengine - INFO - Epoch(train) [1][ 300/1000]  base_lr: 1.1972e-03 lr: 1.1972e-03  eta: 2:43:45  time: 1.7020  data_time: 0.1630  loss: 1.0025  loss_cls: 0.5603  loss_bbox: 0.4422
+2026/04/22 13:16:54 - mmengine - INFO - Epoch(train) [1][ 320/1000]  base_lr: 1.2773e-03 lr: 1.2773e-03  eta: 2:42:42  time: 1.6823  data_time: 0.1625  loss: 0.9676  loss_cls: 0.5332  loss_bbox: 0.4344
+2026/04/22 13:17:28 - mmengine - INFO - Epoch(train) [1][ 340/1000]  base_lr: 1.3574e-03 lr: 1.3574e-03  eta: 2:41:54  time: 1.6576  data_time: 0.1651  loss: 0.9116  loss_cls: 0.4835  loss_bbox: 0.4281
+2026/04/22 13:18:01 - mmengine - INFO - Epoch(train) [1][ 360/1000]  base_lr: 1.4375e-03 lr: 1.4375e-03  eta: 2:40:57  time: 1.6539  data_time: 0.1690  loss: 0.8716  loss_cls: 0.4515  loss_bbox: 0.4201
+2026/04/22 13:18:37 - mmengine - INFO - Epoch(train) [1][ 380/1000]  base_lr: 1.5175e-03 lr: 1.5175e-03  eta: 2:40:50  time: 1.7109  data_time: 0.1829  loss: 0.8723  loss_cls: 0.4526  loss_bbox: 0.4197
+2026/04/22 13:19:11 - mmengine - INFO - Epoch(train) [1][ 400/1000]  base_lr: 1.5976e-03 lr: 1.5976e-03  eta: 2:40:20  time: 1.7460  data_time: 0.1942  loss: 0.9230  loss_cls: 0.5006  loss_bbox: 0.4223
+2026/04/22 13:19:45 - mmengine - INFO - Epoch(train) [1][ 420/1000]  base_lr: 1.6777e-03 lr: 1.6777e-03  eta: 2:39:30  time: 1.6884  data_time: 0.1895  loss: 0.9758  loss_cls: 0.5404  loss_bbox: 0.4354
+2026/04/22 13:20:19 - mmengine - INFO - Epoch(train) [1][ 440/1000]  base_lr: 1.7578e-03 lr: 1.7578e-03  eta: 2:39:02  time: 1.7135  data_time: 0.1833  loss: 0.9762  loss_cls: 0.5377  loss_bbox: 0.4385
+2026/04/22 13:20:53 - mmengine - INFO - Epoch(train) [1][ 460/1000]  base_lr: 1.8379e-03 lr: 1.8379e-03  eta: 2:38:21  time: 1.6985  data_time: 0.1792  loss: 0.9663  loss_cls: 0.5208  loss_bbox: 0.4455
+2026/04/22 13:21:27 - mmengine - INFO - Epoch(train) [1][ 480/1000]  base_lr: 1.9179e-03 lr: 1.9179e-03  eta: 2:37:39  time: 1.6934  data_time: 0.1779  loss: 0.9124  loss_cls: 0.4775  loss_bbox: 0.4349
+2026/04/22 13:22:00 - mmengine - INFO - Epoch(train) [1][ 500/1000]  base_lr: 1.9980e-03 lr: 1.9980e-03  eta: 2:36:53  time: 1.6799  data_time: 0.1779  loss: 0.8944  loss_cls: 0.4628  loss_bbox: 0.4316
+2026/04/22 13:22:36 - mmengine - INFO - Epoch(train) [1][ 520/1000]  base_lr: 2.0781e-03 lr: 2.0781e-03  eta: 2:36:39  time: 1.7124  data_time: 0.1881  loss: 0.8662  loss_cls: 0.4456  loss_bbox: 0.4206
+2026/04/22 13:23:10 - mmengine - INFO - Epoch(train) [1][ 540/1000]  base_lr: 2.1582e-03 lr: 2.1582e-03  eta: 2:35:57  time: 1.7313  data_time: 0.1937  loss: 0.8404  loss_cls: 0.4317  loss_bbox: 0.4087
+2026/04/22 13:23:43 - mmengine - INFO - Epoch(train) [1][ 560/1000]  base_lr: 2.2383e-03 lr: 2.2383e-03  eta: 2:35:12  time: 1.6637  data_time: 0.1821  loss: 0.8355  loss_cls: 0.4275  loss_bbox: 0.4080
+2026/04/22 13:24:17 - mmengine - INFO - Epoch(train) [1][ 580/1000]  base_lr: 2.3183e-03 lr: 2.3183e-03  eta: 2:34:36  time: 1.6891  data_time: 0.1879  loss: 0.8268  loss_cls: 0.4248  loss_bbox: 0.4019
+2026/04/22 13:24:50 - mmengine - INFO - Epoch(train) [1][ 600/1000]  base_lr: 2.3984e-03 lr: 2.3984e-03  eta: 2:33:47  time: 1.6614  data_time: 0.1752  loss: 0.8701  loss_cls: 0.4409  loss_bbox: 0.4292
+2026/04/22 13:25:23 - mmengine - INFO - Epoch(train) [1][ 620/1000]  base_lr: 2.4785e-03 lr: 2.4785e-03  eta: 2:33:06  time: 1.6653  data_time: 0.1766  loss: 0.8721  loss_cls: 0.4422  loss_bbox: 0.4299
+2026/04/22 13:25:56 - mmengine - INFO - Epoch(train) [1][ 640/1000]  base_lr: 2.5586e-03 lr: 2.5586e-03  eta: 2:32:22  time: 1.6483  data_time: 0.1783  loss: 0.9022  loss_cls: 0.4624  loss_bbox: 0.4398
+2026/04/22 13:26:29 - mmengine - INFO - Epoch(train) [1][ 660/1000]  base_lr: 2.6387e-03 lr: 2.6387e-03  eta: 2:31:42  time: 1.6617  data_time: 0.1891  loss: 0.8998  loss_cls: 0.4487  loss_bbox: 0.4512
+2026/04/22 13:27:03 - mmengine - INFO - Epoch(train) [1][ 680/1000]  base_lr: 2.7187e-03 lr: 2.7187e-03  eta: 2:31:02  time: 1.6618  data_time: 0.1814  loss: 0.9147  loss_cls: 0.4641  loss_bbox: 0.4506
+2026/04/22 13:27:36 - mmengine - INFO - Epoch(train) [1][ 700/1000]  base_lr: 2.7988e-03 lr: 2.7988e-03  eta: 2:30:26  time: 1.6714  data_time: 0.1761  loss: 0.9254  loss_cls: 0.4774  loss_bbox: 0.4481
+2026/04/22 13:28:10 - mmengine - INFO - Epoch(train) [1][ 720/1000]  base_lr: 2.8789e-03 lr: 2.8789e-03  eta: 2:29:51  time: 1.6794  data_time: 0.1580  loss: 0.9311  loss_cls: 0.4939  loss_bbox: 0.4372
+2026/04/22 13:28:44 - mmengine - INFO - Epoch(train) [1][ 740/1000]  base_lr: 2.9590e-03 lr: 2.9590e-03  eta: 2:29:13  time: 1.6770  data_time: 0.1638  loss: 0.9314  loss_cls: 0.4943  loss_bbox: 0.4370
+2026/04/22 13:29:17 - mmengine - INFO - Epoch(train) [1][ 760/1000]  base_lr: 3.0390e-03 lr: 3.0390e-03  eta: 2:28:34  time: 1.6893  data_time: 0.1750  loss: 0.9756  loss_cls: 0.5299  loss_bbox: 0.4457
+2026/04/22 13:29:50 - mmengine - INFO - Epoch(train) [1][ 780/1000]  base_lr: 3.1191e-03 lr: 3.1191e-03  eta: 2:27:52  time: 1.6514  data_time: 0.1782  loss: 1.0120  loss_cls: 0.5495  loss_bbox: 0.4626
+2026/04/22 13:30:23 - mmengine - INFO - Epoch(train) [1][ 800/1000]  base_lr: 3.1992e-03 lr: 3.1992e-03  eta: 2:27:12  time: 1.6549  data_time: 0.1778  loss: 1.0521  loss_cls: 0.5639  loss_bbox: 0.4883
+2026/04/22 13:30:56 - mmengine - INFO - Epoch(train) [1][ 820/1000]  base_lr: 3.2793e-03 lr: 3.2793e-03  eta: 2:26:32  time: 1.6463  data_time: 0.1713  loss: 1.0704  loss_cls: 0.5752  loss_bbox: 0.4952
+2026/04/22 13:31:30 - mmengine - INFO - Epoch(train) [1][ 840/1000]  base_lr: 3.3594e-03 lr: 3.3594e-03  eta: 2:25:54  time: 1.6552  data_time: 0.1749  loss: 1.0702  loss_cls: 0.5822  loss_bbox: 0.4880
+2026/04/22 13:32:02 - mmengine - INFO - Epoch(train) [1][ 860/1000]  base_lr: 3.4394e-03 lr: 3.4394e-03  eta: 2:25:12  time: 1.6496  data_time: 0.1779  loss: 0.9794  loss_cls: 0.5091  loss_bbox: 0.4703
+2026/04/22 13:32:36 - mmengine - INFO - Epoch(train) [1][ 880/1000]  base_lr: 3.5195e-03 lr: 3.5195e-03  eta: 2:24:36  time: 1.6530  data_time: 0.1875  loss: 0.9912  loss_cls: 0.5131  loss_bbox: 0.4781
+2026/04/22 13:33:09 - mmengine - INFO - Epoch(train) [1][ 900/1000]  base_lr: 3.5996e-03 lr: 3.5996e-03  eta: 2:24:02  time: 1.6724  data_time: 0.1928  loss: 0.9589  loss_cls: 0.4937  loss_bbox: 0.4652
+2026/04/22 13:33:43 - mmengine - INFO - Epoch(train) [1][ 920/1000]  base_lr: 3.6797e-03 lr: 3.6797e-03  eta: 2:23:25  time: 1.6757  data_time: 0.1929  loss: 0.9872  loss_cls: 0.5227  loss_bbox: 0.4645
+2026/04/22 13:34:16 - mmengine - INFO - Epoch(train) [1][ 940/1000]  base_lr: 3.7598e-03 lr: 3.7598e-03  eta: 2:22:48  time: 1.6842  data_time: 0.1898  loss: 1.0463  loss_cls: 0.5551  loss_bbox: 0.4912
+2026/04/22 13:34:49 - mmengine - INFO - Epoch(train) [1][ 960/1000]  base_lr: 3.8398e-03 lr: 3.8398e-03  eta: 2:22:12  time: 1.6653  data_time: 0.1833  loss: 1.1011  loss_cls: 0.5964  loss_bbox: 0.5047
+2026/04/22 13:35:23 - mmengine - INFO - Epoch(train) [1][ 980/1000]  base_lr: 3.9199e-03 lr: 3.9199e-03  eta: 2:21:36  time: 1.6746  data_time: 0.1828  loss: 1.0731  loss_cls: 0.5722  loss_bbox: 0.5009
+2026/04/22 13:35:57 - mmengine - INFO - Exp name: rtmdet_tiny_egohands_20260422_130735
+2026/04/22 13:35:57 - mmengine - INFO - Epoch(train) [1][1000/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:21:02  time: 1.6771  data_time: 0.1842  loss: 0.9781  loss_cls: 0.5032  loss_bbox: 0.4750
+2026/04/22 13:35:57 - mmengine - INFO - Saving checkpoint at 1 epochs
+2026/04/22 13:36:06 - mmengine - INFO - Epoch(val) [1][ 20/400]    eta: 0:02:19  time: 0.3675  data_time: 0.0233  
+2026/04/22 13:36:13 - mmengine - INFO - Epoch(val) [1][ 40/400]    eta: 0:02:07  time: 0.3551  data_time: 0.0235  
+2026/04/22 13:36:19 - mmengine - INFO - Epoch(val) [1][ 60/400]    eta: 0:01:59  time: 0.3479  data_time: 0.0232  
+2026/04/22 13:36:26 - mmengine - INFO - Epoch(val) [1][ 80/400]    eta: 0:01:51  time: 0.3394  data_time: 0.0230  
+2026/04/22 13:36:33 - mmengine - INFO - Epoch(val) [1][100/400]    eta: 0:01:43  time: 0.3417  data_time: 0.0240  
+2026/04/22 13:36:40 - mmengine - INFO - Epoch(val) [1][120/400]    eta: 0:01:36  time: 0.3414  data_time: 0.0241  
+2026/04/22 13:36:46 - mmengine - INFO - Epoch(val) [1][140/400]    eta: 0:01:29  time: 0.3362  data_time: 0.0225  
+2026/04/22 13:36:53 - mmengine - INFO - Epoch(val) [1][160/400]    eta: 0:01:22  time: 0.3355  data_time: 0.0220  
+2026/04/22 13:37:00 - mmengine - INFO - Epoch(val) [1][180/400]    eta: 0:01:15  time: 0.3374  data_time: 0.0218  
+2026/04/22 13:37:07 - mmengine - INFO - Epoch(val) [1][200/400]    eta: 0:01:08  time: 0.3457  data_time: 0.0230  
+2026/04/22 13:37:14 - mmengine - INFO - Epoch(val) [1][220/400]    eta: 0:01:01  time: 0.3463  data_time: 0.0222  
+2026/04/22 13:37:21 - mmengine - INFO - Epoch(val) [1][240/400]    eta: 0:00:54  time: 0.3451  data_time: 0.0219  
+2026/04/22 13:37:28 - mmengine - INFO - Epoch(val) [1][260/400]    eta: 0:00:48  time: 0.3404  data_time: 0.0218  
+2026/04/22 13:37:34 - mmengine - INFO - Epoch(val) [1][280/400]    eta: 0:00:41  time: 0.3411  data_time: 0.0214  
+2026/04/22 13:37:41 - mmengine - INFO - Epoch(val) [1][300/400]    eta: 0:00:34  time: 0.3400  data_time: 0.0213  
+2026/04/22 13:37:48 - mmengine - INFO - Epoch(val) [1][320/400]    eta: 0:00:27  time: 0.3364  data_time: 0.0214  
+2026/04/22 13:37:54 - mmengine - INFO - Epoch(val) [1][340/400]    eta: 0:00:20  time: 0.3342  data_time: 0.0211  
+2026/04/22 13:38:01 - mmengine - INFO - Epoch(val) [1][360/400]    eta: 0:00:13  time: 0.3328  data_time: 0.0215  
+2026/04/22 13:38:09 - mmengine - INFO - Epoch(val) [1][380/400]    eta: 0:00:06  time: 0.3564  data_time: 0.0217  
+2026/04/22 13:38:16 - mmengine - INFO - Epoch(val) [1][400/400]    eta: 0:00:00  time: 0.3579  data_time: 0.0214  
+2026/04/22 13:38:18 - mmengine - INFO - Evaluating bbox...
+2026/04/22 13:38:21 - mmengine - INFO - bbox_mAP_copypaste: 0.349 0.712 0.284 0.000 0.017 0.362
+2026/04/22 13:38:21 - mmengine - INFO - Epoch(val) [1][400/400]    egohands/bbox_mAP: 0.3490  egohands/bbox_mAP_50: 0.7120  egohands/bbox_mAP_75: 0.2840  egohands/bbox_mAP_s: 0.0000  egohands/bbox_mAP_m: 0.0170  egohands/bbox_mAP_l: 0.3620  data_time: 0.0221  time: 0.3431
+2026/04/22 13:38:22 - mmengine - INFO - The best checkpoint with 0.3490 egohands/bbox_mAP at 1 epoch is saved to best_egohands_bbox_mAP_epoch_1.pth.
+2026/04/22 13:38:55 - mmengine - INFO - Epoch(train) [2][  20/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:20:22  time: 1.6582  data_time: 0.1715  loss: 0.9175  loss_cls: 0.4688  loss_bbox: 0.4487
+2026/04/22 13:39:29 - mmengine - INFO - Epoch(train) [2][  40/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:19:47  time: 1.6656  data_time: 0.1596  loss: 0.9057  loss_cls: 0.4577  loss_bbox: 0.4480
+2026/04/22 13:40:01 - mmengine - INFO - Epoch(train) [2][  60/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:19:07  time: 1.6485  data_time: 0.1544  loss: 0.8906  loss_cls: 0.4430  loss_bbox: 0.4476
+2026/04/22 13:40:35 - mmengine - INFO - Epoch(train) [2][  80/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:18:30  time: 1.6409  data_time: 0.1426  loss: 0.9690  loss_cls: 0.5081  loss_bbox: 0.4609
+2026/04/22 13:41:07 - mmengine - INFO - Epoch(train) [2][ 100/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:17:52  time: 1.6458  data_time: 0.1396  loss: 1.0042  loss_cls: 0.5278  loss_bbox: 0.4765
+2026/04/22 13:41:40 - mmengine - INFO - Epoch(train) [2][ 120/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:17:13  time: 1.6340  data_time: 0.1439  loss: 0.9405  loss_cls: 0.4761  loss_bbox: 0.4644
+2026/04/22 13:42:13 - mmengine - INFO - Epoch(train) [2][ 140/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:16:37  time: 1.6490  data_time: 0.1515  loss: 0.9427  loss_cls: 0.4762  loss_bbox: 0.4665
+2026/04/22 13:42:46 - mmengine - INFO - Epoch(train) [2][ 160/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:15:58  time: 1.6432  data_time: 0.1484  loss: 0.9229  loss_cls: 0.4651  loss_bbox: 0.4578
+2026/04/22 13:43:19 - mmengine - INFO - Epoch(train) [2][ 180/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:15:22  time: 1.6358  data_time: 0.1440  loss: 0.9151  loss_cls: 0.4610  loss_bbox: 0.4541
+2026/04/22 13:43:51 - mmengine - INFO - Epoch(train) [2][ 200/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:44  time: 1.6340  data_time: 0.1418  loss: 0.9368  loss_cls: 0.4822  loss_bbox: 0.4547
+2026/04/22 13:44:24 - mmengine - INFO - Epoch(train) [2][ 220/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:05  time: 1.6351  data_time: 0.1353  loss: 0.9194  loss_cls: 0.4742  loss_bbox: 0.4453
+2026/04/22 13:44:56 - mmengine - INFO - Epoch(train) [2][ 240/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:25  time: 1.6151  data_time: 0.1370  loss: 0.9585  loss_cls: 0.4999  loss_bbox: 0.4586
+2026/04/22 13:45:39 - mmengine - INFO - Epoch(train) [2][ 260/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:28  time: 1.8321  data_time: 0.1751  loss: 0.9894  loss_cls: 0.5282  loss_bbox: 0.4612
+2026/04/22 13:46:26 - mmengine - INFO - Epoch(train) [2][ 280/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:43  time: 2.1267  data_time: 0.2057  loss: 1.0879  loss_cls: 0.6051  loss_bbox: 0.4828
+2026/04/22 13:47:12 - mmengine - INFO - Epoch(train) [2][ 300/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:51  time: 2.3102  data_time: 0.2239  loss: 1.0932  loss_cls: 0.5956  loss_bbox: 0.4975
+2026/04/22 13:47:57 - mmengine - INFO - Epoch(train) [2][ 320/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:54  time: 2.2660  data_time: 0.2068  loss: 1.0819  loss_cls: 0.5696  loss_bbox: 0.5122
+2026/04/22 13:48:43 - mmengine - INFO - Epoch(train) [2][ 340/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:02  time: 2.2865  data_time: 0.2036  loss: 1.0066  loss_cls: 0.5206  loss_bbox: 0.4860
+2026/04/22 13:49:28 - mmengine - INFO - Epoch(train) [2][ 360/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:05  time: 2.2901  data_time: 0.2074  loss: 1.0095  loss_cls: 0.5300  loss_bbox: 0.4795
+2026/04/22 13:50:14 - mmengine - INFO - Epoch(train) [2][ 380/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:07  time: 2.2698  data_time: 0.2136  loss: 0.9456  loss_cls: 0.4871  loss_bbox: 0.4585
+2026/04/22 13:50:59 - mmengine - INFO - Epoch(train) [2][ 400/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:06  time: 2.2698  data_time: 0.2216  loss: 0.9063  loss_cls: 0.4561  loss_bbox: 0.4502
+2026/04/22 13:51:45 - mmengine - INFO - Epoch(train) [2][ 420/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:06  time: 2.2773  data_time: 0.2208  loss: 0.9729  loss_cls: 0.5103  loss_bbox: 0.4626
+2026/04/22 13:52:31 - mmengine - INFO - Epoch(train) [2][ 440/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:04  time: 2.2789  data_time: 0.2230  loss: 1.0251  loss_cls: 0.5379  loss_bbox: 0.4872
+2026/04/22 13:53:16 - mmengine - INFO - Epoch(train) [2][ 460/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:14:00  time: 2.2692  data_time: 0.2119  loss: 0.9637  loss_cls: 0.4891  loss_bbox: 0.4746
+2026/04/22 13:54:02 - mmengine - INFO - Epoch(train) [2][ 480/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:56  time: 2.2623  data_time: 0.2083  loss: 0.9286  loss_cls: 0.4690  loss_bbox: 0.4597
+2026/04/22 13:54:47 - mmengine - INFO - Epoch(train) [2][ 500/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:48  time: 2.2632  data_time: 0.2084  loss: 0.9319  loss_cls: 0.4599  loss_bbox: 0.4720
+2026/04/22 13:55:32 - mmengine - INFO - Epoch(train) [2][ 520/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:42  time: 2.2573  data_time: 0.2135  loss: 0.9936  loss_cls: 0.5077  loss_bbox: 0.4859
+2026/04/22 13:56:19 - mmengine - INFO - Epoch(train) [2][ 540/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:37  time: 2.2911  data_time: 0.2325  loss: 1.0210  loss_cls: 0.5295  loss_bbox: 0.4915
+2026/04/22 13:57:05 - mmengine - INFO - Epoch(train) [2][ 560/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:30  time: 2.3031  data_time: 0.2285  loss: 0.9904  loss_cls: 0.5109  loss_bbox: 0.4795
+2026/04/22 13:57:50 - mmengine - INFO - Epoch(train) [2][ 580/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:20  time: 2.2921  data_time: 0.2176  loss: 0.9711  loss_cls: 0.4929  loss_bbox: 0.4781
+2026/04/22 13:58:37 - mmengine - INFO - Epoch(train) [2][ 600/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:12  time: 2.3073  data_time: 0.2055  loss: 0.9700  loss_cls: 0.4949  loss_bbox: 0.4751
+2026/04/22 13:59:23 - mmengine - INFO - Epoch(train) [2][ 620/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:13:01  time: 2.3094  data_time: 0.2111  loss: 0.9261  loss_cls: 0.4623  loss_bbox: 0.4638
+2026/04/22 14:00:08 - mmengine - INFO - Epoch(train) [2][ 640/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:12:49  time: 2.2834  data_time: 0.2197  loss: 0.8985  loss_cls: 0.4423  loss_bbox: 0.4562
+2026/04/22 14:00:53 - mmengine - INFO - Epoch(train) [2][ 660/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:12:34  time: 2.2847  data_time: 0.2310  loss: 0.8809  loss_cls: 0.4345  loss_bbox: 0.4465
+2026/04/22 14:01:38 - mmengine - INFO - Epoch(train) [2][ 680/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:12:20  time: 2.2689  data_time: 0.2284  loss: 0.9087  loss_cls: 0.4534  loss_bbox: 0.4553
+2026/04/22 14:02:24 - mmengine - INFO - Epoch(train) [2][ 700/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:12:06  time: 2.2768  data_time: 0.2376  loss: 0.9236  loss_cls: 0.4707  loss_bbox: 0.4529
+2026/04/22 14:03:10 - mmengine - INFO - Epoch(train) [2][ 720/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:11:51  time: 2.2888  data_time: 0.2371  loss: 0.9251  loss_cls: 0.4652  loss_bbox: 0.4599
+2026/04/22 14:03:55 - mmengine - INFO - Epoch(train) [2][ 740/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:11:33  time: 2.2746  data_time: 0.2268  loss: 0.9069  loss_cls: 0.4533  loss_bbox: 0.4535
+2026/04/22 14:04:40 - mmengine - INFO - Epoch(train) [2][ 760/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:11:17  time: 2.2774  data_time: 0.2298  loss: 0.9233  loss_cls: 0.4627  loss_bbox: 0.4606
+2026/04/22 14:05:27 - mmengine - INFO - Epoch(train) [2][ 780/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:11:02  time: 2.2884  data_time: 0.2398  loss: 0.9561  loss_cls: 0.5044  loss_bbox: 0.4517
+2026/04/22 14:06:12 - mmengine - INFO - Epoch(train) [2][ 800/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:10:44  time: 2.2871  data_time: 0.2311  loss: 0.9428  loss_cls: 0.4910  loss_bbox: 0.4518
+2026/04/22 14:06:58 - mmengine - INFO - Epoch(train) [2][ 820/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:10:26  time: 2.2927  data_time: 0.2258  loss: 0.8773  loss_cls: 0.4361  loss_bbox: 0.4412
+2026/04/22 14:07:44 - mmengine - INFO - Epoch(train) [2][ 840/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:10:08  time: 2.2847  data_time: 0.2269  loss: 0.8521  loss_cls: 0.4102  loss_bbox: 0.4420
+2026/04/22 14:08:30 - mmengine - INFO - Epoch(train) [2][ 860/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:09:50  time: 2.3050  data_time: 0.2326  loss: 0.8744  loss_cls: 0.4244  loss_bbox: 0.4500
+2026/04/22 14:09:17 - mmengine - INFO - Epoch(train) [2][ 880/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:09:32  time: 2.3070  data_time: 0.2435  loss: 0.8861  loss_cls: 0.4278  loss_bbox: 0.4583
+2026/04/22 14:10:03 - mmengine - INFO - Epoch(train) [2][ 900/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:09:11  time: 2.2904  data_time: 0.2452  loss: 0.8479  loss_cls: 0.4138  loss_bbox: 0.4341
+2026/04/22 14:10:48 - mmengine - INFO - Epoch(train) [2][ 920/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:08:49  time: 2.2873  data_time: 0.2409  loss: 0.8128  loss_cls: 0.3975  loss_bbox: 0.4153
+2026/04/22 14:11:33 - mmengine - INFO - Epoch(train) [2][ 940/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:08:27  time: 2.2707  data_time: 0.2274  loss: 0.8497  loss_cls: 0.4303  loss_bbox: 0.4194
+2026/04/22 14:12:20 - mmengine - INFO - Epoch(train) [2][ 960/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:08:06  time: 2.2830  data_time: 0.2231  loss: 0.9042  loss_cls: 0.4594  loss_bbox: 0.4449
+2026/04/22 14:13:06 - mmengine - INFO - Epoch(train) [2][ 980/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:07:45  time: 2.2982  data_time: 0.2219  loss: 0.9263  loss_cls: 0.4710  loss_bbox: 0.4553
+2026/04/22 14:13:52 - mmengine - INFO - Exp name: rtmdet_tiny_egohands_20260422_130735
+2026/04/22 14:13:52 - mmengine - INFO - Epoch(train) [2][1000/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:07:22  time: 2.3140  data_time: 0.2318  loss: 0.9584  loss_cls: 0.4907  loss_bbox: 0.4677
+2026/04/22 14:13:52 - mmengine - INFO - Saving checkpoint at 2 epochs
+2026/04/22 14:14:03 - mmengine - INFO - Epoch(val) [2][ 20/400]    eta: 0:02:48  time: 0.3828  data_time: 0.0235  
+2026/04/22 14:14:12 - mmengine - INFO - Epoch(val) [2][ 40/400]    eta: 0:02:46  time: 0.4367  data_time: 0.0261  
+2026/04/22 14:14:21 - mmengine - INFO - Epoch(val) [2][ 60/400]    eta: 0:02:35  time: 0.4628  data_time: 0.0270  
+2026/04/22 14:14:30 - mmengine - INFO - Epoch(val) [2][ 80/400]    eta: 0:02:27  time: 0.4587  data_time: 0.0257  
+2026/04/22 14:14:40 - mmengine - INFO - Epoch(val) [2][100/400]    eta: 0:02:17  time: 0.4547  data_time: 0.0277  
+2026/04/22 14:14:48 - mmengine - INFO - Epoch(val) [2][120/400]    eta: 0:02:07  time: 0.4492  data_time: 0.0290  
+2026/04/22 14:14:58 - mmengine - INFO - Epoch(val) [2][140/400]    eta: 0:01:58  time: 0.4484  data_time: 0.0278  
+2026/04/22 14:15:08 - mmengine - INFO - Epoch(val) [2][160/400]    eta: 0:01:50  time: 0.4718  data_time: 0.0268  
+2026/04/22 14:15:17 - mmengine - INFO - Epoch(val) [2][180/400]    eta: 0:01:41  time: 0.4774  data_time: 0.0261  
+2026/04/22 14:15:26 - mmengine - INFO - Epoch(val) [2][200/400]    eta: 0:01:31  time: 0.4708  data_time: 0.0273  
+2026/04/22 14:15:35 - mmengine - INFO - Epoch(val) [2][220/400]    eta: 0:01:22  time: 0.4476  data_time: 0.0273  
+2026/04/22 14:15:44 - mmengine - INFO - Epoch(val) [2][240/400]    eta: 0:01:13  time: 0.4490  data_time: 0.0253  
+2026/04/22 14:15:53 - mmengine - INFO - Epoch(val) [2][260/400]    eta: 0:01:04  time: 0.4555  data_time: 0.0236  
+2026/04/22 14:16:02 - mmengine - INFO - Epoch(val) [2][280/400]    eta: 0:00:54  time: 0.4553  data_time: 0.0242  
+2026/04/22 14:16:11 - mmengine - INFO - Epoch(val) [2][300/400]    eta: 0:00:45  time: 0.4600  data_time: 0.0248  
+2026/04/22 14:16:20 - mmengine - INFO - Epoch(val) [2][320/400]    eta: 0:00:36  time: 0.4563  data_time: 0.0256  
+2026/04/22 14:16:29 - mmengine - INFO - Epoch(val) [2][340/400]    eta: 0:00:27  time: 0.4530  data_time: 0.0247  
+2026/04/22 14:16:39 - mmengine - INFO - Epoch(val) [2][360/400]    eta: 0:00:18  time: 0.4625  data_time: 0.0234  
+2026/04/22 14:16:48 - mmengine - INFO - Epoch(val) [2][380/400]    eta: 0:00:09  time: 0.4602  data_time: 0.0243  
+2026/04/22 14:16:57 - mmengine - INFO - Epoch(val) [2][400/400]    eta: 0:00:00  time: 0.4509  data_time: 0.0251  
+2026/04/22 14:16:59 - mmengine - INFO - Evaluating bbox...
+2026/04/22 14:17:05 - mmengine - INFO - bbox_mAP_copypaste: 0.401 0.799 0.320 0.000 0.019 0.418
+2026/04/22 14:17:05 - mmengine - INFO - Epoch(val) [2][400/400]    egohands/bbox_mAP: 0.4010  egohands/bbox_mAP_50: 0.7990  egohands/bbox_mAP_75: 0.3200  egohands/bbox_mAP_s: 0.0000  egohands/bbox_mAP_m: 0.0190  egohands/bbox_mAP_l: 0.4180  data_time: 0.0260  time: 0.4568
+2026/04/22 14:17:05 - mmengine - INFO - The previous best checkpoint E:\RedBook\work_dirs\rtmdet_tiny_egohands_2000_6ep\best_egohands_bbox_mAP_epoch_1.pth is removed
+2026/04/22 14:17:06 - mmengine - INFO - The best checkpoint with 0.4010 egohands/bbox_mAP at 2 epoch is saved to best_egohands_bbox_mAP_epoch_2.pth.
+2026/04/22 14:17:53 - mmengine - INFO - Epoch(train) [3][  20/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:06:58  time: 2.2902  data_time: 0.2266  loss: 0.9657  loss_cls: 0.5084  loss_bbox: 0.4573
+2026/04/22 14:18:41 - mmengine - INFO - Epoch(train) [3][  40/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:06:38  time: 2.3178  data_time: 0.2140  loss: 0.8883  loss_cls: 0.4535  loss_bbox: 0.4348
+2026/04/22 14:19:28 - mmengine - INFO - Epoch(train) [3][  60/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:06:15  time: 2.3377  data_time: 0.2215  loss: 0.8633  loss_cls: 0.4284  loss_bbox: 0.4350
+2026/04/22 14:20:14 - mmengine - INFO - Epoch(train) [3][  80/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:05:51  time: 2.3009  data_time: 0.2298  loss: 0.8625  loss_cls: 0.4212  loss_bbox: 0.4413
+2026/04/22 14:21:00 - mmengine - INFO - Epoch(train) [3][ 100/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:05:26  time: 2.3050  data_time: 0.2417  loss: 0.8968  loss_cls: 0.4510  loss_bbox: 0.4458
+2026/04/22 14:21:46 - mmengine - INFO - Epoch(train) [3][ 120/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:05:02  time: 2.3325  data_time: 0.2426  loss: 0.8892  loss_cls: 0.4550  loss_bbox: 0.4342
+2026/04/22 14:22:32 - mmengine - INFO - Epoch(train) [3][ 140/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:04:37  time: 2.3126  data_time: 0.2343  loss: 0.8744  loss_cls: 0.4499  loss_bbox: 0.4246
+2026/04/22 14:23:18 - mmengine - INFO - Epoch(train) [3][ 160/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:04:10  time: 2.3013  data_time: 0.2353  loss: 0.8827  loss_cls: 0.4474  loss_bbox: 0.4353
+2026/04/22 14:24:03 - mmengine - INFO - Epoch(train) [3][ 180/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:03:43  time: 2.2835  data_time: 0.2261  loss: 0.8690  loss_cls: 0.4325  loss_bbox: 0.4365
+2026/04/22 14:24:50 - mmengine - INFO - Epoch(train) [3][ 200/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:03:17  time: 2.2976  data_time: 0.2314  loss: 0.8409  loss_cls: 0.4027  loss_bbox: 0.4382
+2026/04/22 14:25:35 - mmengine - INFO - Epoch(train) [3][ 220/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:02:49  time: 2.2959  data_time: 0.2371  loss: 0.8730  loss_cls: 0.4305  loss_bbox: 0.4425
+2026/04/22 14:26:21 - mmengine - INFO - Epoch(train) [3][ 240/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:02:22  time: 2.2890  data_time: 0.2389  loss: 0.8907  loss_cls: 0.4442  loss_bbox: 0.4464
+2026/04/22 14:27:07 - mmengine - INFO - Epoch(train) [3][ 260/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:01:55  time: 2.2940  data_time: 0.2373  loss: 0.8702  loss_cls: 0.4245  loss_bbox: 0.4457
+2026/04/22 14:27:54 - mmengine - INFO - Epoch(train) [3][ 280/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:01:29  time: 2.3231  data_time: 0.2332  loss: 0.9171  loss_cls: 0.4668  loss_bbox: 0.4503
+2026/04/22 14:28:40 - mmengine - INFO - Epoch(train) [3][ 300/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:01:00  time: 2.3268  data_time: 0.2222  loss: 0.9075  loss_cls: 0.4598  loss_bbox: 0.4477
+2026/04/22 14:29:26 - mmengine - INFO - Epoch(train) [3][ 320/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:00:32  time: 2.3010  data_time: 0.2250  loss: 0.9618  loss_cls: 0.5139  loss_bbox: 0.4479
+2026/04/22 14:30:12 - mmengine - INFO - Epoch(train) [3][ 340/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 2:00:03  time: 2.2827  data_time: 0.2411  loss: 0.9560  loss_cls: 0.5047  loss_bbox: 0.4512
+2026/04/22 14:30:57 - mmengine - INFO - Epoch(train) [3][ 360/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:59:32  time: 2.2821  data_time: 0.2477  loss: 0.9330  loss_cls: 0.4852  loss_bbox: 0.4478
+2026/04/22 14:31:43 - mmengine - INFO - Epoch(train) [3][ 380/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:59:02  time: 2.2779  data_time: 0.2459  loss: 0.8563  loss_cls: 0.4232  loss_bbox: 0.4331
+2026/04/22 14:32:29 - mmengine - INFO - Epoch(train) [3][ 400/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:58:32  time: 2.2728  data_time: 0.2388  loss: 0.8674  loss_cls: 0.4249  loss_bbox: 0.4425
+2026/04/22 14:33:14 - mmengine - INFO - Epoch(train) [3][ 420/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:58:01  time: 2.2784  data_time: 0.2420  loss: 0.8815  loss_cls: 0.4328  loss_bbox: 0.4487
+2026/04/22 14:33:59 - mmengine - INFO - Epoch(train) [3][ 440/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:57:30  time: 2.2692  data_time: 0.2316  loss: 0.9150  loss_cls: 0.4593  loss_bbox: 0.4557
+2026/04/22 14:34:45 - mmengine - INFO - Epoch(train) [3][ 460/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:56:59  time: 2.2832  data_time: 0.2346  loss: 0.8898  loss_cls: 0.4408  loss_bbox: 0.4490
+2026/04/22 14:35:30 - mmengine - INFO - Epoch(train) [3][ 480/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:56:27  time: 2.2686  data_time: 0.2223  loss: 0.8572  loss_cls: 0.4056  loss_bbox: 0.4516
+2026/04/22 14:36:15 - mmengine - INFO - Epoch(train) [3][ 500/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:55:55  time: 2.2690  data_time: 0.2218  loss: 0.8829  loss_cls: 0.4234  loss_bbox: 0.4595
+2026/04/22 14:37:02 - mmengine - INFO - Epoch(train) [3][ 520/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:55:26  time: 2.2982  data_time: 0.2269  loss: 0.9199  loss_cls: 0.4453  loss_bbox: 0.4746
+2026/04/22 14:37:49 - mmengine - INFO - Epoch(train) [3][ 540/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:54:55  time: 2.3339  data_time: 0.2364  loss: 0.9393  loss_cls: 0.4642  loss_bbox: 0.4751
+2026/04/22 14:38:36 - mmengine - INFO - Epoch(train) [3][ 560/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:54:25  time: 2.3676  data_time: 0.2468  loss: 0.9114  loss_cls: 0.4569  loss_bbox: 0.4545
+2026/04/22 14:39:22 - mmengine - INFO - Epoch(train) [3][ 580/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:53:54  time: 2.3310  data_time: 0.2456  loss: 0.8904  loss_cls: 0.4457  loss_bbox: 0.4447
+2026/04/22 14:40:01 - mmengine - INFO - Epoch(train) [3][ 600/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:53:12  time: 2.1636  data_time: 0.2285  loss: 0.8911  loss_cls: 0.4440  loss_bbox: 0.4471
+2026/04/22 14:40:36 - mmengine - INFO - Epoch(train) [3][ 620/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:52:26  time: 1.9391  data_time: 0.1989  loss: 0.8728  loss_cls: 0.4354  loss_bbox: 0.4373
+2026/04/22 14:41:11 - mmengine - INFO - Epoch(train) [3][ 640/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:51:39  time: 1.7458  data_time: 0.1876  loss: 0.8763  loss_cls: 0.4424  loss_bbox: 0.4339
+2026/04/22 14:41:45 - mmengine - INFO - Epoch(train) [3][ 660/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:50:52  time: 1.7134  data_time: 0.1831  loss: 0.8623  loss_cls: 0.4402  loss_bbox: 0.4221
+2026/04/22 14:42:19 - mmengine - INFO - Epoch(train) [3][ 680/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:50:05  time: 1.7112  data_time: 0.1912  loss: 0.8715  loss_cls: 0.4416  loss_bbox: 0.4299
+2026/04/22 14:42:53 - mmengine - INFO - Epoch(train) [3][ 700/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:49:19  time: 1.6993  data_time: 0.1883  loss: 0.9222  loss_cls: 0.4704  loss_bbox: 0.4518
+2026/04/22 14:43:28 - mmengine - INFO - Epoch(train) [3][ 720/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:48:32  time: 1.7175  data_time: 0.1861  loss: 0.9421  loss_cls: 0.4705  loss_bbox: 0.4716
+2026/04/22 14:44:01 - mmengine - INFO - Epoch(train) [3][ 740/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:47:45  time: 1.6839  data_time: 0.1872  loss: 0.8881  loss_cls: 0.4260  loss_bbox: 0.4621
+2026/04/22 14:44:34 - mmengine - INFO - Epoch(train) [3][ 760/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:46:58  time: 1.6679  data_time: 0.1834  loss: 0.8265  loss_cls: 0.3883  loss_bbox: 0.4383
+2026/04/22 14:45:08 - mmengine - INFO - Epoch(train) [3][ 780/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:46:11  time: 1.6740  data_time: 0.1881  loss: 0.8579  loss_cls: 0.4200  loss_bbox: 0.4379
+2026/04/22 14:45:41 - mmengine - INFO - Epoch(train) [3][ 800/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:45:24  time: 1.6691  data_time: 0.1897  loss: 0.9066  loss_cls: 0.4544  loss_bbox: 0.4522
+2026/04/22 14:46:15 - mmengine - INFO - Epoch(train) [3][ 820/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:44:39  time: 1.6810  data_time: 0.1887  loss: 0.8889  loss_cls: 0.4420  loss_bbox: 0.4469
+2026/04/22 14:46:49 - mmengine - INFO - Epoch(train) [3][ 840/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:43:52  time: 1.6777  data_time: 0.1856  loss: 0.8588  loss_cls: 0.4210  loss_bbox: 0.4379
+2026/04/22 14:47:22 - mmengine - INFO - Epoch(train) [3][ 860/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:43:06  time: 1.6779  data_time: 0.1843  loss: 0.8245  loss_cls: 0.4003  loss_bbox: 0.4242
+2026/04/22 14:47:56 - mmengine - INFO - Epoch(train) [3][ 880/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:42:22  time: 1.6937  data_time: 0.1925  loss: 0.8260  loss_cls: 0.4027  loss_bbox: 0.4233
+2026/04/22 14:48:32 - mmengine - INFO - Epoch(train) [3][ 900/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:41:38  time: 1.7391  data_time: 0.1962  loss: 0.8515  loss_cls: 0.4133  loss_bbox: 0.4383
+2026/04/22 14:49:06 - mmengine - INFO - Epoch(train) [3][ 920/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:40:53  time: 1.7216  data_time: 0.1815  loss: 0.9010  loss_cls: 0.4508  loss_bbox: 0.4503
+2026/04/22 14:49:39 - mmengine - INFO - Epoch(train) [3][ 940/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:40:07  time: 1.6585  data_time: 0.1674  loss: 0.9103  loss_cls: 0.4537  loss_bbox: 0.4566
+2026/04/22 14:50:12 - mmengine - INFO - Epoch(train) [3][ 960/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:39:21  time: 1.6551  data_time: 0.1652  loss: 0.8673  loss_cls: 0.4257  loss_bbox: 0.4417
+2026/04/22 14:50:44 - mmengine - INFO - Epoch(train) [3][ 980/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:38:35  time: 1.6453  data_time: 0.1655  loss: 0.8283  loss_cls: 0.3888  loss_bbox: 0.4395
+2026/04/22 14:51:19 - mmengine - INFO - Exp name: rtmdet_tiny_egohands_20260422_130735
+2026/04/22 14:51:19 - mmengine - INFO - Epoch(train) [3][1000/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:37:52  time: 1.6865  data_time: 0.1800  loss: 0.8332  loss_cls: 0.3836  loss_bbox: 0.4496
+2026/04/22 14:51:19 - mmengine - INFO - Saving checkpoint at 3 epochs
+2026/04/22 14:51:27 - mmengine - INFO - Epoch(val) [3][ 20/400]    eta: 0:01:57  time: 0.3864  data_time: 0.0240  
+2026/04/22 14:51:33 - mmengine - INFO - Epoch(val) [3][ 40/400]    eta: 0:01:52  time: 0.3374  data_time: 0.0236  
+2026/04/22 14:51:39 - mmengine - INFO - Epoch(val) [3][ 60/400]    eta: 0:01:46  time: 0.3138  data_time: 0.0248  
+2026/04/22 14:51:45 - mmengine - INFO - Epoch(val) [3][ 80/400]    eta: 0:01:39  time: 0.3129  data_time: 0.0256  
+2026/04/22 14:51:52 - mmengine - INFO - Epoch(val) [3][100/400]    eta: 0:01:34  time: 0.3167  data_time: 0.0251  
+2026/04/22 14:51:58 - mmengine - INFO - Epoch(val) [3][120/400]    eta: 0:01:27  time: 0.3148  data_time: 0.0234  
+2026/04/22 14:52:04 - mmengine - INFO - Epoch(val) [3][140/400]    eta: 0:01:21  time: 0.3127  data_time: 0.0226  
+2026/04/22 14:52:11 - mmengine - INFO - Epoch(val) [3][160/400]    eta: 0:01:15  time: 0.3190  data_time: 0.0223  
+2026/04/22 14:52:17 - mmengine - INFO - Epoch(val) [3][180/400]    eta: 0:01:09  time: 0.3186  data_time: 0.0229  
+2026/04/22 14:52:23 - mmengine - INFO - Epoch(val) [3][200/400]    eta: 0:01:02  time: 0.3104  data_time: 0.0235  
+2026/04/22 14:52:29 - mmengine - INFO - Epoch(val) [3][220/400]    eta: 0:00:56  time: 0.3085  data_time: 0.0237  
+2026/04/22 14:52:36 - mmengine - INFO - Epoch(val) [3][240/400]    eta: 0:00:50  time: 0.3095  data_time: 0.0228  
+2026/04/22 14:52:42 - mmengine - INFO - Epoch(val) [3][260/400]    eta: 0:00:43  time: 0.3100  data_time: 0.0221  
+2026/04/22 14:52:48 - mmengine - INFO - Epoch(val) [3][280/400]    eta: 0:00:37  time: 0.3125  data_time: 0.0223  
+2026/04/22 14:52:54 - mmengine - INFO - Epoch(val) [3][300/400]    eta: 0:00:31  time: 0.3125  data_time: 0.0217  
+2026/04/22 14:53:01 - mmengine - INFO - Epoch(val) [3][320/400]    eta: 0:00:25  time: 0.3120  data_time: 0.0215  
+2026/04/22 14:53:07 - mmengine - INFO - Epoch(val) [3][340/400]    eta: 0:00:18  time: 0.3183  data_time: 0.0218  
+2026/04/22 14:53:14 - mmengine - INFO - Epoch(val) [3][360/400]    eta: 0:00:12  time: 0.3230  data_time: 0.0209  
+2026/04/22 14:53:20 - mmengine - INFO - Epoch(val) [3][380/400]    eta: 0:00:06  time: 0.3214  data_time: 0.0220  
+2026/04/22 14:53:26 - mmengine - INFO - Epoch(val) [3][400/400]    eta: 0:00:00  time: 0.3150  data_time: 0.0227  
+2026/04/22 14:53:28 - mmengine - INFO - Evaluating bbox...
+2026/04/22 14:53:31 - mmengine - INFO - bbox_mAP_copypaste: 0.455 0.791 0.473 0.000 0.014 0.473
+2026/04/22 14:53:31 - mmengine - INFO - Epoch(val) [3][400/400]    egohands/bbox_mAP: 0.4550  egohands/bbox_mAP_50: 0.7910  egohands/bbox_mAP_75: 0.4730  egohands/bbox_mAP_s: 0.0000  egohands/bbox_mAP_m: 0.0140  egohands/bbox_mAP_l: 0.4730  data_time: 0.0228  time: 0.3149
+2026/04/22 14:53:32 - mmengine - INFO - The previous best checkpoint E:\RedBook\work_dirs\rtmdet_tiny_egohands_2000_6ep\best_egohands_bbox_mAP_epoch_2.pth is removed
+2026/04/22 14:53:32 - mmengine - INFO - The best checkpoint with 0.4550 egohands/bbox_mAP at 3 epoch is saved to best_egohands_bbox_mAP_epoch_3.pth.
+2026/04/22 14:54:06 - mmengine - INFO - Epoch(train) [4][  20/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:37:07  time: 1.6826  data_time: 0.1701  loss: 0.8377  loss_cls: 0.3912  loss_bbox: 0.4465
+2026/04/22 14:54:45 - mmengine - INFO - Epoch(train) [4][  40/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:36:27  time: 1.7730  data_time: 0.1825  loss: 0.8407  loss_cls: 0.3929  loss_bbox: 0.4478
+2026/04/22 14:55:27 - mmengine - INFO - Epoch(train) [4][  60/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:35:50  time: 1.9413  data_time: 0.1902  loss: 0.8708  loss_cls: 0.4220  loss_bbox: 0.4488
+2026/04/22 14:56:09 - mmengine - INFO - Epoch(train) [4][  80/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:35:15  time: 2.1093  data_time: 0.2094  loss: 0.9107  loss_cls: 0.4587  loss_bbox: 0.4520
+2026/04/22 14:56:56 - mmengine - INFO - Epoch(train) [4][ 100/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:34:42  time: 2.1906  data_time: 0.2097  loss: 0.9049  loss_cls: 0.4557  loss_bbox: 0.4492
+2026/04/22 14:57:43 - mmengine - INFO - Epoch(train) [4][ 120/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:34:10  time: 2.2902  data_time: 0.2089  loss: 0.9073  loss_cls: 0.4551  loss_bbox: 0.4523
+2026/04/22 14:58:29 - mmengine - INFO - Epoch(train) [4][ 140/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:33:37  time: 2.3851  data_time: 0.2117  loss: 0.8663  loss_cls: 0.4341  loss_bbox: 0.4322
+2026/04/22 14:59:08 - mmengine - INFO - Epoch(train) [4][ 160/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:32:58  time: 2.1591  data_time: 0.2047  loss: 0.9440  loss_cls: 0.4851  loss_bbox: 0.4589
+2026/04/22 14:59:48 - mmengine - INFO - Epoch(train) [4][ 180/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:32:19  time: 2.0905  data_time: 0.1992  loss: 0.8954  loss_cls: 0.4415  loss_bbox: 0.4538
+2026/04/22 15:00:31 - mmengine - INFO - Epoch(train) [4][ 200/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:31:43  time: 2.0994  data_time: 0.2088  loss: 0.8564  loss_cls: 0.4140  loss_bbox: 0.4423
+2026/04/22 15:01:12 - mmengine - INFO - Epoch(train) [4][ 220/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:31:05  time: 2.0699  data_time: 0.2172  loss: 0.8598  loss_cls: 0.4320  loss_bbox: 0.4279
+2026/04/22 15:01:53 - mmengine - INFO - Epoch(train) [4][ 240/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:30:27  time: 2.0358  data_time: 0.2160  loss: 0.9024  loss_cls: 0.4616  loss_bbox: 0.4408
+2026/04/22 15:02:30 - mmengine - INFO - Epoch(train) [4][ 260/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:29:46  time: 1.9710  data_time: 0.2125  loss: 0.8694  loss_cls: 0.4367  loss_bbox: 0.4327
+2026/04/22 15:03:07 - mmengine - INFO - Epoch(train) [4][ 280/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:29:04  time: 1.9031  data_time: 0.2048  loss: 0.8591  loss_cls: 0.4118  loss_bbox: 0.4473
+2026/04/22 15:03:41 - mmengine - INFO - Epoch(train) [4][ 300/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:28:21  time: 1.7878  data_time: 0.1853  loss: 0.8856  loss_cls: 0.4303  loss_bbox: 0.4553
+2026/04/22 15:04:15 - mmengine - INFO - Epoch(train) [4][ 320/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:27:38  time: 1.7250  data_time: 0.1841  loss: 0.9255  loss_cls: 0.4604  loss_bbox: 0.4652
+2026/04/22 15:04:49 - mmengine - INFO - Epoch(train) [4][ 340/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:26:54  time: 1.6884  data_time: 0.1779  loss: 0.8926  loss_cls: 0.4337  loss_bbox: 0.4589
+2026/04/22 15:05:31 - mmengine - INFO - Epoch(train) [4][ 360/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:26:17  time: 1.8611  data_time: 0.1985  loss: 0.8733  loss_cls: 0.4179  loss_bbox: 0.4554
+2026/04/22 15:06:12 - mmengine - INFO - Epoch(train) [4][ 380/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:25:39  time: 1.9972  data_time: 0.2163  loss: 0.8751  loss_cls: 0.4246  loss_bbox: 0.4505
+2026/04/22 15:06:54 - mmengine - INFO - Epoch(train) [4][ 400/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:25:02  time: 2.0612  data_time: 0.2210  loss: 0.8668  loss_cls: 0.4286  loss_bbox: 0.4382
+2026/04/22 15:07:32 - mmengine - INFO - Epoch(train) [4][ 420/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:24:22  time: 2.0287  data_time: 0.2179  loss: 0.8199  loss_cls: 0.4087  loss_bbox: 0.4112
+2026/04/22 15:08:11 - mmengine - INFO - Epoch(train) [4][ 440/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:23:43  time: 1.9592  data_time: 0.2134  loss: 0.8456  loss_cls: 0.4179  loss_bbox: 0.4277
+2026/04/22 15:08:56 - mmengine - INFO - Epoch(train) [4][ 460/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:23:07  time: 2.0270  data_time: 0.2101  loss: 0.8453  loss_cls: 0.4146  loss_bbox: 0.4308
+2026/04/22 15:09:30 - mmengine - INFO - Epoch(train) [4][ 480/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:22:24  time: 1.9908  data_time: 0.1891  loss: 0.8261  loss_cls: 0.4063  loss_bbox: 0.4198
+2026/04/22 15:10:03 - mmengine - INFO - Epoch(train) [4][ 500/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:21:41  time: 1.8115  data_time: 0.1668  loss: 0.8098  loss_cls: 0.3962  loss_bbox: 0.4136
+2026/04/22 15:10:36 - mmengine - INFO - Epoch(train) [4][ 520/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:20:57  time: 1.6518  data_time: 0.1522  loss: 0.7801  loss_cls: 0.3655  loss_bbox: 0.4146
+2026/04/22 15:11:10 - mmengine - INFO - Epoch(train) [4][ 540/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:20:14  time: 1.6773  data_time: 0.1686  loss: 0.7588  loss_cls: 0.3442  loss_bbox: 0.4147
+2026/04/22 15:11:43 - mmengine - INFO - Epoch(train) [4][ 560/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:19:31  time: 1.6551  data_time: 0.1617  loss: 0.7851  loss_cls: 0.3696  loss_bbox: 0.4155
+2026/04/22 15:12:16 - mmengine - INFO - Epoch(train) [4][ 580/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:18:48  time: 1.6578  data_time: 0.1626  loss: 0.8781  loss_cls: 0.4336  loss_bbox: 0.4445
+2026/04/22 15:12:49 - mmengine - INFO - Epoch(train) [4][ 600/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:18:05  time: 1.6522  data_time: 0.1575  loss: 0.8942  loss_cls: 0.4469  loss_bbox: 0.4473
+2026/04/22 15:13:23 - mmengine - INFO - Epoch(train) [4][ 620/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:17:22  time: 1.6703  data_time: 0.1627  loss: 0.8690  loss_cls: 0.4258  loss_bbox: 0.4432
+2026/04/22 15:13:55 - mmengine - INFO - Epoch(train) [4][ 640/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:16:39  time: 1.6698  data_time: 0.1664  loss: 0.8341  loss_cls: 0.4064  loss_bbox: 0.4277
+2026/04/22 15:14:29 - mmengine - INFO - Epoch(train) [4][ 660/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:15:56  time: 1.6607  data_time: 0.1651  loss: 0.8210  loss_cls: 0.4018  loss_bbox: 0.4191
+2026/04/22 15:15:02 - mmengine - INFO - Epoch(train) [4][ 680/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:15:14  time: 1.6525  data_time: 0.1699  loss: 0.8145  loss_cls: 0.4065  loss_bbox: 0.4080
+2026/04/22 15:15:36 - mmengine - INFO - Epoch(train) [4][ 700/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:14:32  time: 1.6683  data_time: 0.1818  loss: 0.8462  loss_cls: 0.4256  loss_bbox: 0.4206
+2026/04/22 15:16:09 - mmengine - INFO - Epoch(train) [4][ 720/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:13:49  time: 1.6743  data_time: 0.1830  loss: 0.8926  loss_cls: 0.4544  loss_bbox: 0.4383
+2026/04/22 15:16:42 - mmengine - INFO - Epoch(train) [4][ 740/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:13:07  time: 1.6674  data_time: 0.1866  loss: 0.9010  loss_cls: 0.4628  loss_bbox: 0.4382
+2026/04/22 15:17:15 - mmengine - INFO - Epoch(train) [4][ 760/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:12:25  time: 1.6609  data_time: 0.1805  loss: 0.9125  loss_cls: 0.4629  loss_bbox: 0.4496
+2026/04/22 15:17:49 - mmengine - INFO - Epoch(train) [4][ 780/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:11:43  time: 1.6647  data_time: 0.1847  loss: 0.8335  loss_cls: 0.3968  loss_bbox: 0.4367
+2026/04/22 15:18:26 - mmengine - INFO - Epoch(train) [4][ 800/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:11:03  time: 1.7466  data_time: 0.1937  loss: 0.8371  loss_cls: 0.3986  loss_bbox: 0.4385
+2026/04/22 15:18:59 - mmengine - INFO - Epoch(train) [4][ 820/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:10:21  time: 1.7395  data_time: 0.1789  loss: 0.8471  loss_cls: 0.4108  loss_bbox: 0.4363
+2026/04/22 15:19:32 - mmengine - INFO - Epoch(train) [4][ 840/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:09:39  time: 1.6797  data_time: 0.1589  loss: 0.8343  loss_cls: 0.4089  loss_bbox: 0.4254
+2026/04/22 15:20:06 - mmengine - INFO - Epoch(train) [4][ 860/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:08:58  time: 1.6600  data_time: 0.1535  loss: 0.8557  loss_cls: 0.4304  loss_bbox: 0.4253
+2026/04/22 15:20:39 - mmengine - INFO - Epoch(train) [4][ 880/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:08:16  time: 1.6630  data_time: 0.1542  loss: 0.8735  loss_cls: 0.4423  loss_bbox: 0.4311
+2026/04/22 15:21:13 - mmengine - INFO - Epoch(train) [4][ 900/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:07:35  time: 1.6846  data_time: 0.1638  loss: 0.8545  loss_cls: 0.4270  loss_bbox: 0.4276
+2026/04/22 15:21:46 - mmengine - INFO - Epoch(train) [4][ 920/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:06:54  time: 1.6790  data_time: 0.1748  loss: 0.8731  loss_cls: 0.4373  loss_bbox: 0.4358
+2026/04/22 15:22:20 - mmengine - INFO - Epoch(train) [4][ 940/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:06:13  time: 1.6936  data_time: 0.1903  loss: 0.8858  loss_cls: 0.4388  loss_bbox: 0.4470
+2026/04/22 15:22:55 - mmengine - INFO - Epoch(train) [4][ 960/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:05:32  time: 1.7069  data_time: 0.1905  loss: 0.8694  loss_cls: 0.4321  loss_bbox: 0.4373
+2026/04/22 15:23:30 - mmengine - INFO - Epoch(train) [4][ 980/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:04:52  time: 1.7344  data_time: 0.1800  loss: 0.8613  loss_cls: 0.4253  loss_bbox: 0.4360
+2026/04/22 15:24:04 - mmengine - INFO - Exp name: rtmdet_tiny_egohands_20260422_130735
+2026/04/22 15:24:04 - mmengine - INFO - Epoch(train) [4][1000/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:04:11  time: 1.7278  data_time: 0.1749  loss: 0.8245  loss_cls: 0.3985  loss_bbox: 0.4260
+2026/04/22 15:24:04 - mmengine - INFO - Saving checkpoint at 4 epochs
+2026/04/22 15:24:13 - mmengine - INFO - Epoch(val) [4][ 20/400]    eta: 0:02:06  time: 0.3243  data_time: 0.0239  
+2026/04/22 15:24:19 - mmengine - INFO - Epoch(val) [4][ 40/400]    eta: 0:01:57  time: 0.3279  data_time: 0.0244  
+2026/04/22 15:24:25 - mmengine - INFO - Epoch(val) [4][ 60/400]    eta: 0:01:48  time: 0.3153  data_time: 0.0250  
+2026/04/22 15:24:31 - mmengine - INFO - Epoch(val) [4][ 80/400]    eta: 0:01:39  time: 0.3000  data_time: 0.0239  
+2026/04/22 15:24:37 - mmengine - INFO - Epoch(val) [4][100/400]    eta: 0:01:32  time: 0.2925  data_time: 0.0256  
+2026/04/22 15:24:43 - mmengine - INFO - Epoch(val) [4][120/400]    eta: 0:01:25  time: 0.2895  data_time: 0.0250  
+2026/04/22 15:24:48 - mmengine - INFO - Epoch(val) [4][140/400]    eta: 0:01:18  time: 0.2884  data_time: 0.0248  
+2026/04/22 15:24:54 - mmengine - INFO - Epoch(val) [4][160/400]    eta: 0:01:12  time: 0.2905  data_time: 0.0238  
+2026/04/22 15:25:00 - mmengine - INFO - Epoch(val) [4][180/400]    eta: 0:01:06  time: 0.2921  data_time: 0.0245  
+2026/04/22 15:25:06 - mmengine - INFO - Epoch(val) [4][200/400]    eta: 0:01:00  time: 0.3010  data_time: 0.0248  
+2026/04/22 15:25:12 - mmengine - INFO - Epoch(val) [4][220/400]    eta: 0:00:54  time: 0.3034  data_time: 0.0235  
+2026/04/22 15:25:18 - mmengine - INFO - Epoch(val) [4][240/400]    eta: 0:00:48  time: 0.3023  data_time: 0.0227  
+2026/04/22 15:25:24 - mmengine - INFO - Epoch(val) [4][260/400]    eta: 0:00:42  time: 0.2931  data_time: 0.0225  
+2026/04/22 15:25:30 - mmengine - INFO - Epoch(val) [4][280/400]    eta: 0:00:35  time: 0.2930  data_time: 0.0221  
+2026/04/22 15:25:36 - mmengine - INFO - Epoch(val) [4][300/400]    eta: 0:00:29  time: 0.2946  data_time: 0.0219  
+2026/04/22 15:25:42 - mmengine - INFO - Epoch(val) [4][320/400]    eta: 0:00:23  time: 0.2929  data_time: 0.0215  
+2026/04/22 15:25:48 - mmengine - INFO - Epoch(val) [4][340/400]    eta: 0:00:17  time: 0.2917  data_time: 0.0222  
+2026/04/22 15:25:54 - mmengine - INFO - Epoch(val) [4][360/400]    eta: 0:00:11  time: 0.2951  data_time: 0.0233  
+2026/04/22 15:25:59 - mmengine - INFO - Epoch(val) [4][380/400]    eta: 0:00:05  time: 0.2927  data_time: 0.0225  
+2026/04/22 15:26:05 - mmengine - INFO - Epoch(val) [4][400/400]    eta: 0:00:00  time: 0.2983  data_time: 0.0220  
+2026/04/22 15:26:07 - mmengine - INFO - Evaluating bbox...
+2026/04/22 15:26:11 - mmengine - INFO - bbox_mAP_copypaste: 0.485 0.857 0.510 0.000 0.043 0.504
+2026/04/22 15:26:11 - mmengine - INFO - Epoch(val) [4][400/400]    egohands/bbox_mAP: 0.4850  egohands/bbox_mAP_50: 0.8570  egohands/bbox_mAP_75: 0.5100  egohands/bbox_mAP_s: 0.0000  egohands/bbox_mAP_m: 0.0430  egohands/bbox_mAP_l: 0.5040  data_time: 0.0234  time: 0.2984
+2026/04/22 15:26:11 - mmengine - INFO - The previous best checkpoint E:\RedBook\work_dirs\rtmdet_tiny_egohands_2000_6ep\best_egohands_bbox_mAP_epoch_3.pth is removed
+2026/04/22 15:26:12 - mmengine - INFO - The best checkpoint with 0.4850 egohands/bbox_mAP at 4 epoch is saved to best_egohands_bbox_mAP_epoch_4.pth.
+2026/04/22 15:26:51 - mmengine - INFO - Epoch(train) [5][  20/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:03:32  time: 1.8005  data_time: 0.1746  loss: 0.8656  loss_cls: 0.4226  loss_bbox: 0.4429
+2026/04/22 15:27:33 - mmengine - INFO - Epoch(train) [5][  40/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:02:56  time: 1.9671  data_time: 0.1843  loss: 0.9104  loss_cls: 0.4563  loss_bbox: 0.4541
+2026/04/22 15:28:13 - mmengine - INFO - Epoch(train) [5][  60/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:02:18  time: 2.0629  data_time: 0.1883  loss: 0.8832  loss_cls: 0.4435  loss_bbox: 0.4397
+2026/04/22 15:28:53 - mmengine - INFO - Epoch(train) [5][  80/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:01:40  time: 1.9718  data_time: 0.1782  loss: 0.8463  loss_cls: 0.4265  loss_bbox: 0.4198
+2026/04/22 15:29:32 - mmengine - INFO - Epoch(train) [5][ 100/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:01:01  time: 1.9705  data_time: 0.1790  loss: 0.8504  loss_cls: 0.4320  loss_bbox: 0.4184
+2026/04/22 15:30:10 - mmengine - INFO - Epoch(train) [5][ 120/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 1:00:23  time: 1.9401  data_time: 0.1816  loss: 0.8591  loss_cls: 0.4427  loss_bbox: 0.4164
+2026/04/22 15:30:45 - mmengine - INFO - Epoch(train) [5][ 140/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:59:42  time: 1.8479  data_time: 0.1825  loss: 0.8226  loss_cls: 0.4069  loss_bbox: 0.4157
+2026/04/22 15:31:20 - mmengine - INFO - Epoch(train) [5][ 160/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:59:03  time: 1.7894  data_time: 0.1889  loss: 0.8336  loss_cls: 0.4011  loss_bbox: 0.4325
+2026/04/22 15:31:55 - mmengine - INFO - Epoch(train) [5][ 180/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:58:22  time: 1.7385  data_time: 0.1785  loss: 0.8014  loss_cls: 0.3834  loss_bbox: 0.4180
+2026/04/22 15:32:28 - mmengine - INFO - Epoch(train) [5][ 200/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:57:42  time: 1.7107  data_time: 0.1708  loss: 0.8000  loss_cls: 0.3750  loss_bbox: 0.4250
+2026/04/22 15:33:02 - mmengine - INFO - Epoch(train) [5][ 220/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:57:01  time: 1.6765  data_time: 0.1712  loss: 0.8692  loss_cls: 0.4155  loss_bbox: 0.4537
+2026/04/22 15:33:36 - mmengine - INFO - Epoch(train) [5][ 240/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:56:21  time: 1.6792  data_time: 0.1716  loss: 0.9022  loss_cls: 0.4370  loss_bbox: 0.4652
+2026/04/22 15:34:09 - mmengine - INFO - Epoch(train) [5][ 260/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:55:40  time: 1.6849  data_time: 0.1742  loss: 0.8543  loss_cls: 0.4164  loss_bbox: 0.4379
+2026/04/22 15:34:42 - mmengine - INFO - Epoch(train) [5][ 280/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:55:00  time: 1.6679  data_time: 0.1731  loss: 0.8568  loss_cls: 0.4155  loss_bbox: 0.4413
+2026/04/22 15:35:16 - mmengine - INFO - Epoch(train) [5][ 300/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:54:20  time: 1.6806  data_time: 0.1792  loss: 0.8659  loss_cls: 0.4224  loss_bbox: 0.4434
+2026/04/22 15:35:50 - mmengine - INFO - Epoch(train) [5][ 320/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:53:40  time: 1.6823  data_time: 0.1825  loss: 0.8847  loss_cls: 0.4426  loss_bbox: 0.4422
+2026/04/22 15:36:26 - mmengine - INFO - Epoch(train) [5][ 340/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:53:00  time: 1.7404  data_time: 0.1871  loss: 0.8790  loss_cls: 0.4397  loss_bbox: 0.4393
+2026/04/22 15:37:02 - mmengine - INFO - Epoch(train) [5][ 360/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:52:21  time: 1.7706  data_time: 0.1824  loss: 0.8690  loss_cls: 0.4352  loss_bbox: 0.4338
+2026/04/22 15:37:35 - mmengine - INFO - Epoch(train) [5][ 380/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:51:41  time: 1.7619  data_time: 0.1742  loss: 0.8789  loss_cls: 0.4419  loss_bbox: 0.4370
+2026/04/22 15:38:09 - mmengine - INFO - Epoch(train) [5][ 400/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:51:01  time: 1.6754  data_time: 0.1642  loss: 0.8930  loss_cls: 0.4465  loss_bbox: 0.4465
+2026/04/22 15:38:43 - mmengine - INFO - Epoch(train) [5][ 420/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:50:21  time: 1.6819  data_time: 0.1697  loss: 0.8384  loss_cls: 0.4067  loss_bbox: 0.4318
+2026/04/22 15:39:16 - mmengine - INFO - Epoch(train) [5][ 440/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:49:41  time: 1.6951  data_time: 0.1766  loss: 0.8344  loss_cls: 0.4040  loss_bbox: 0.4303
+2026/04/22 15:39:50 - mmengine - INFO - Epoch(train) [5][ 460/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:49:01  time: 1.6742  data_time: 0.1840  loss: 0.8319  loss_cls: 0.4014  loss_bbox: 0.4305
+2026/04/22 15:40:23 - mmengine - INFO - Epoch(train) [5][ 480/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:48:22  time: 1.6710  data_time: 0.1841  loss: 0.8953  loss_cls: 0.4535  loss_bbox: 0.4418
+2026/04/22 15:40:57 - mmengine - INFO - Epoch(train) [5][ 500/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:47:42  time: 1.6755  data_time: 0.1829  loss: 0.9023  loss_cls: 0.4594  loss_bbox: 0.4429
+2026/04/22 15:41:31 - mmengine - INFO - Epoch(train) [5][ 520/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:47:02  time: 1.6838  data_time: 0.1786  loss: 0.8811  loss_cls: 0.4376  loss_bbox: 0.4435
+2026/04/22 15:42:06 - mmengine - INFO - Epoch(train) [5][ 540/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:46:23  time: 1.7288  data_time: 0.1735  loss: 0.8552  loss_cls: 0.4158  loss_bbox: 0.4394
+2026/04/22 15:42:40 - mmengine - INFO - Epoch(train) [5][ 560/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:45:44  time: 1.7251  data_time: 0.1691  loss: 0.8413  loss_cls: 0.4108  loss_bbox: 0.4304
+2026/04/22 15:43:14 - mmengine - INFO - Epoch(train) [5][ 580/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:45:04  time: 1.7315  data_time: 0.1604  loss: 0.8588  loss_cls: 0.4327  loss_bbox: 0.4261
+2026/04/22 15:43:48 - mmengine - INFO - Epoch(train) [5][ 600/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:44:25  time: 1.6911  data_time: 0.1664  loss: 0.8415  loss_cls: 0.4185  loss_bbox: 0.4230
+2026/04/22 15:44:21 - mmengine - INFO - Epoch(train) [5][ 620/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:43:45  time: 1.6892  data_time: 0.1718  loss: 0.8429  loss_cls: 0.4040  loss_bbox: 0.4389
+2026/04/22 15:44:55 - mmengine - INFO - Epoch(train) [5][ 640/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:43:06  time: 1.6732  data_time: 0.1792  loss: 0.8603  loss_cls: 0.4148  loss_bbox: 0.4455
+2026/04/22 15:45:28 - mmengine - INFO - Epoch(train) [5][ 660/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:42:27  time: 1.6740  data_time: 0.1770  loss: 0.8522  loss_cls: 0.4119  loss_bbox: 0.4403
+2026/04/22 15:46:02 - mmengine - INFO - Epoch(train) [5][ 680/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:41:48  time: 1.6874  data_time: 0.1860  loss: 0.8414  loss_cls: 0.4106  loss_bbox: 0.4308
+2026/04/22 15:46:37 - mmengine - INFO - Epoch(train) [5][ 700/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:41:09  time: 1.6987  data_time: 0.1848  loss: 0.8508  loss_cls: 0.4207  loss_bbox: 0.4301
+2026/04/22 15:47:10 - mmengine - INFO - Epoch(train) [5][ 720/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:40:29  time: 1.6996  data_time: 0.1775  loss: 0.8270  loss_cls: 0.4022  loss_bbox: 0.4248
+2026/04/22 15:47:44 - mmengine - INFO - Epoch(train) [5][ 740/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:39:50  time: 1.6795  data_time: 0.1724  loss: 0.8605  loss_cls: 0.4267  loss_bbox: 0.4337
+2026/04/22 15:48:19 - mmengine - INFO - Epoch(train) [5][ 760/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:39:12  time: 1.7255  data_time: 0.1751  loss: 0.8515  loss_cls: 0.4255  loss_bbox: 0.4260
+2026/04/22 15:48:53 - mmengine - INFO - Epoch(train) [5][ 780/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:38:33  time: 1.7201  data_time: 0.1701  loss: 0.8377  loss_cls: 0.4068  loss_bbox: 0.4309
+2026/04/22 15:49:28 - mmengine - INFO - Epoch(train) [5][ 800/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:37:54  time: 1.7512  data_time: 0.1675  loss: 0.8601  loss_cls: 0.4225  loss_bbox: 0.4377
+2026/04/22 15:50:02 - mmengine - INFO - Epoch(train) [5][ 820/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:37:15  time: 1.7048  data_time: 0.1606  loss: 0.8729  loss_cls: 0.4230  loss_bbox: 0.4499
+2026/04/22 15:50:35 - mmengine - INFO - Epoch(train) [5][ 840/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:36:36  time: 1.7094  data_time: 0.1635  loss: 0.8539  loss_cls: 0.4149  loss_bbox: 0.4390
+2026/04/22 15:51:10 - mmengine - INFO - Epoch(train) [5][ 860/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:35:58  time: 1.7076  data_time: 0.1758  loss: 0.8219  loss_cls: 0.3915  loss_bbox: 0.4304
+2026/04/22 15:51:44 - mmengine - INFO - Epoch(train) [5][ 880/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:35:19  time: 1.7018  data_time: 0.1782  loss: 0.7617  loss_cls: 0.3443  loss_bbox: 0.4174
+2026/04/22 15:52:17 - mmengine - INFO - Epoch(train) [5][ 900/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:34:40  time: 1.6981  data_time: 0.1755  loss: 0.7475  loss_cls: 0.3397  loss_bbox: 0.4077
+2026/04/22 15:52:50 - mmengine - INFO - Epoch(train) [5][ 920/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:34:01  time: 1.6633  data_time: 0.1735  loss: 0.8550  loss_cls: 0.4129  loss_bbox: 0.4421
+2026/04/22 15:53:25 - mmengine - INFO - Epoch(train) [5][ 940/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:33:23  time: 1.6844  data_time: 0.1865  loss: 0.8824  loss_cls: 0.4349  loss_bbox: 0.4475
+2026/04/22 15:53:59 - mmengine - INFO - Epoch(train) [5][ 960/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:32:44  time: 1.6992  data_time: 0.1982  loss: 0.8613  loss_cls: 0.4238  loss_bbox: 0.4375
+2026/04/22 15:54:32 - mmengine - INFO - Epoch(train) [5][ 980/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:32:05  time: 1.6914  data_time: 0.1883  loss: 0.9018  loss_cls: 0.4541  loss_bbox: 0.4477
+2026/04/22 15:55:06 - mmengine - INFO - Exp name: rtmdet_tiny_egohands_20260422_130735
+2026/04/22 15:55:06 - mmengine - INFO - Epoch(train) [5][1000/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:31:27  time: 1.6837  data_time: 0.1852  loss: 0.9335  loss_cls: 0.4834  loss_bbox: 0.4501
+2026/04/22 15:55:06 - mmengine - INFO - Saving checkpoint at 5 epochs
+2026/04/22 15:55:14 - mmengine - INFO - Epoch(val) [5][ 20/400]    eta: 0:02:01  time: 0.3076  data_time: 0.0194  
+2026/04/22 15:55:20 - mmengine - INFO - Epoch(val) [5][ 40/400]    eta: 0:01:55  time: 0.3193  data_time: 0.0166  
+2026/04/22 15:55:27 - mmengine - INFO - Epoch(val) [5][ 60/400]    eta: 0:01:49  time: 0.3201  data_time: 0.0161  
+2026/04/22 15:55:33 - mmengine - INFO - Epoch(val) [5][ 80/400]    eta: 0:01:42  time: 0.3212  data_time: 0.0157  
+2026/04/22 15:55:40 - mmengine - INFO - Epoch(val) [5][100/400]    eta: 0:01:36  time: 0.3219  data_time: 0.0155  
+2026/04/22 15:55:46 - mmengine - INFO - Epoch(val) [5][120/400]    eta: 0:01:30  time: 0.3290  data_time: 0.0157  
+2026/04/22 15:55:53 - mmengine - INFO - Epoch(val) [5][140/400]    eta: 0:01:23  time: 0.3234  data_time: 0.0164  
+2026/04/22 15:55:59 - mmengine - INFO - Epoch(val) [5][160/400]    eta: 0:01:17  time: 0.3255  data_time: 0.0184  
+2026/04/22 15:56:06 - mmengine - INFO - Epoch(val) [5][180/400]    eta: 0:01:11  time: 0.3281  data_time: 0.0189  
+2026/04/22 15:56:13 - mmengine - INFO - Epoch(val) [5][200/400]    eta: 0:01:04  time: 0.3327  data_time: 0.0192  
+2026/04/22 15:56:19 - mmengine - INFO - Epoch(val) [5][220/400]    eta: 0:00:58  time: 0.3267  data_time: 0.0168  
+2026/04/22 15:56:25 - mmengine - INFO - Epoch(val) [5][240/400]    eta: 0:00:51  time: 0.3134  data_time: 0.0142  
+2026/04/22 15:56:31 - mmengine - INFO - Epoch(val) [5][260/400]    eta: 0:00:45  time: 0.3163  data_time: 0.0130  
+2026/04/22 15:56:38 - mmengine - INFO - Epoch(val) [5][280/400]    eta: 0:00:38  time: 0.3196  data_time: 0.0127  
+2026/04/22 15:56:44 - mmengine - INFO - Epoch(val) [5][300/400]    eta: 0:00:32  time: 0.3192  data_time: 0.0125  
+2026/04/22 15:56:50 - mmengine - INFO - Epoch(val) [5][320/400]    eta: 0:00:25  time: 0.3108  data_time: 0.0121  
+2026/04/22 15:56:57 - mmengine - INFO - Epoch(val) [5][340/400]    eta: 0:00:19  time: 0.3125  data_time: 0.0122  
+2026/04/22 15:57:03 - mmengine - INFO - Epoch(val) [5][360/400]    eta: 0:00:12  time: 0.3091  data_time: 0.0119  
+2026/04/22 15:57:09 - mmengine - INFO - Epoch(val) [5][380/400]    eta: 0:00:06  time: 0.3179  data_time: 0.0124  
+2026/04/22 15:57:16 - mmengine - INFO - Epoch(val) [5][400/400]    eta: 0:00:00  time: 0.3189  data_time: 0.0126  
+2026/04/22 15:57:18 - mmengine - INFO - Evaluating bbox...
+2026/04/22 15:57:21 - mmengine - INFO - bbox_mAP_copypaste: 0.463 0.834 0.478 0.000 0.042 0.481
+2026/04/22 15:57:21 - mmengine - INFO - Epoch(val) [5][400/400]    egohands/bbox_mAP: 0.4630  egohands/bbox_mAP_50: 0.8340  egohands/bbox_mAP_75: 0.4780  egohands/bbox_mAP_s: 0.0000  egohands/bbox_mAP_m: 0.0420  egohands/bbox_mAP_l: 0.4810  data_time: 0.0147  time: 0.3198
+2026/04/22 15:57:54 - mmengine - INFO - Epoch(train) [6][  20/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:30:48  time: 1.6663  data_time: 0.1730  loss: 0.9273  loss_cls: 0.4723  loss_bbox: 0.4549
+2026/04/22 15:58:34 - mmengine - INFO - Epoch(train) [6][  40/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:30:11  time: 1.7877  data_time: 0.1790  loss: 0.8770  loss_cls: 0.4386  loss_bbox: 0.4384
+2026/04/22 15:59:08 - mmengine - INFO - Epoch(train) [6][  60/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:29:32  time: 1.7935  data_time: 0.1750  loss: 0.8463  loss_cls: 0.4219  loss_bbox: 0.4244
+2026/04/22 15:59:41 - mmengine - INFO - Epoch(train) [6][  80/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:28:54  time: 1.7382  data_time: 0.1688  loss: 0.8357  loss_cls: 0.4090  loss_bbox: 0.4267
+2026/04/22 16:00:18 - mmengine - INFO - Epoch(train) [6][ 100/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:28:16  time: 1.7492  data_time: 0.1710  loss: 0.8792  loss_cls: 0.4320  loss_bbox: 0.4472
+2026/04/22 16:00:51 - mmengine - INFO - Epoch(train) [6][ 120/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:27:38  time: 1.7431  data_time: 0.1794  loss: 0.8377  loss_cls: 0.4087  loss_bbox: 0.4290
+2026/04/22 16:01:25 - mmengine - INFO - Epoch(train) [6][ 140/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:26:59  time: 1.7282  data_time: 0.1915  loss: 0.8316  loss_cls: 0.4113  loss_bbox: 0.4202
+2026/04/22 16:01:59 - mmengine - INFO - Epoch(train) [6][ 160/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:26:21  time: 1.6802  data_time: 0.1775  loss: 0.8488  loss_cls: 0.4180  loss_bbox: 0.4308
+2026/04/22 16:02:32 - mmengine - INFO - Epoch(train) [6][ 180/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:25:43  time: 1.6671  data_time: 0.1622  loss: 0.8497  loss_cls: 0.4105  loss_bbox: 0.4393
+2026/04/22 16:03:06 - mmengine - INFO - Epoch(train) [6][ 200/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:25:04  time: 1.6669  data_time: 0.1593  loss: 0.8454  loss_cls: 0.4053  loss_bbox: 0.4401
+2026/04/22 16:03:40 - mmengine - INFO - Epoch(train) [6][ 220/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:24:26  time: 1.6938  data_time: 0.1642  loss: 0.8676  loss_cls: 0.4203  loss_bbox: 0.4473
+2026/04/22 16:04:15 - mmengine - INFO - Epoch(train) [6][ 240/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:23:48  time: 1.7238  data_time: 0.1751  loss: 0.8745  loss_cls: 0.4244  loss_bbox: 0.4501
+2026/04/22 16:04:48 - mmengine - INFO - Epoch(train) [6][ 260/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:23:10  time: 1.6859  data_time: 0.1685  loss: 0.8355  loss_cls: 0.3991  loss_bbox: 0.4365
+2026/04/22 16:05:24 - mmengine - INFO - Epoch(train) [6][ 280/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:22:32  time: 1.7293  data_time: 0.1782  loss: 0.8024  loss_cls: 0.3735  loss_bbox: 0.4289
+2026/04/22 16:05:58 - mmengine - INFO - Epoch(train) [6][ 300/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:21:54  time: 1.7413  data_time: 0.1848  loss: 0.7529  loss_cls: 0.3403  loss_bbox: 0.4127
+2026/04/22 16:06:33 - mmengine - INFO - Epoch(train) [6][ 320/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:21:16  time: 1.7652  data_time: 0.1899  loss: 0.7757  loss_cls: 0.3638  loss_bbox: 0.4120
+2026/04/22 16:07:07 - mmengine - INFO - Epoch(train) [6][ 340/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:20:38  time: 1.7230  data_time: 0.1746  loss: 0.7478  loss_cls: 0.3497  loss_bbox: 0.3981
+2026/04/22 16:07:48 - mmengine - INFO - Epoch(train) [6][ 360/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:20:01  time: 1.8420  data_time: 0.1801  loss: 0.7578  loss_cls: 0.3541  loss_bbox: 0.4038
+2026/04/22 16:08:33 - mmengine - INFO - Epoch(train) [6][ 380/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:19:24  time: 2.0711  data_time: 0.2024  loss: 0.8299  loss_cls: 0.4046  loss_bbox: 0.4253
+2026/04/22 16:09:29 - mmengine - INFO - Epoch(train) [6][ 400/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:18:49  time: 2.4990  data_time: 0.2408  loss: 0.8879  loss_cls: 0.4504  loss_bbox: 0.4375
+2026/04/22 16:10:17 - mmengine - INFO - Epoch(train) [6][ 420/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:18:12  time: 2.5295  data_time: 0.2404  loss: 0.8483  loss_cls: 0.4133  loss_bbox: 0.4350
+2026/04/22 16:11:08 - mmengine - INFO - Epoch(train) [6][ 440/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:17:36  time: 2.6965  data_time: 0.2523  loss: 0.8257  loss_cls: 0.4008  loss_bbox: 0.4248
+2026/04/22 16:11:57 - mmengine - INFO - Epoch(train) [6][ 460/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:16:59  time: 2.4847  data_time: 0.2392  loss: 0.8559  loss_cls: 0.4090  loss_bbox: 0.4469
+2026/04/22 16:12:49 - mmengine - INFO - Epoch(train) [6][ 480/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:16:23  time: 2.5059  data_time: 0.2340  loss: 0.8659  loss_cls: 0.4126  loss_bbox: 0.4533
+2026/04/22 16:13:43 - mmengine - INFO - Epoch(train) [6][ 500/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:15:47  time: 2.6246  data_time: 0.2476  loss: 0.8538  loss_cls: 0.4100  loss_bbox: 0.4438
+2026/04/22 16:14:33 - mmengine - INFO - Epoch(train) [6][ 520/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:15:10  time: 2.5939  data_time: 0.2506  loss: 0.8640  loss_cls: 0.4376  loss_bbox: 0.4263
+2026/04/22 16:15:18 - mmengine - INFO - Epoch(train) [6][ 540/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:14:32  time: 2.4702  data_time: 0.2311  loss: 0.9069  loss_cls: 0.4619  loss_bbox: 0.4450
+2026/04/22 16:16:11 - mmengine - INFO - Epoch(train) [6][ 560/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:13:56  time: 2.4358  data_time: 0.2343  loss: 0.8726  loss_cls: 0.4379  loss_bbox: 0.4347
+2026/04/22 16:16:58 - mmengine - INFO - Epoch(train) [6][ 580/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:13:18  time: 2.4681  data_time: 0.2439  loss: 0.8369  loss_cls: 0.4100  loss_bbox: 0.4269
+2026/04/22 16:17:44 - mmengine - INFO - Epoch(train) [6][ 600/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:12:41  time: 2.3807  data_time: 0.2510  loss: 0.7832  loss_cls: 0.3743  loss_bbox: 0.4089
+2026/04/22 16:18:39 - mmengine - INFO - Epoch(train) [6][ 620/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:12:04  time: 2.4895  data_time: 0.2461  loss: 0.7546  loss_cls: 0.3542  loss_bbox: 0.4004
+2026/04/22 16:19:28 - mmengine - INFO - Epoch(train) [6][ 640/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:11:27  time: 2.5452  data_time: 0.2533  loss: 0.7501  loss_cls: 0.3435  loss_bbox: 0.4066
+2026/04/22 16:20:14 - mmengine - INFO - Epoch(train) [6][ 660/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:10:49  time: 2.4125  data_time: 0.2311  loss: 0.7813  loss_cls: 0.3695  loss_bbox: 0.4118
+2026/04/22 16:20:59 - mmengine - INFO - Epoch(train) [6][ 680/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:10:11  time: 2.2912  data_time: 0.2245  loss: 0.8774  loss_cls: 0.4343  loss_bbox: 0.4430
+2026/04/22 16:21:41 - mmengine - INFO - Epoch(train) [6][ 700/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:09:33  time: 2.1962  data_time: 0.2226  loss: 0.8736  loss_cls: 0.4343  loss_bbox: 0.4393
+2026/04/22 16:22:28 - mmengine - INFO - Epoch(train) [6][ 720/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:08:55  time: 2.2374  data_time: 0.2476  loss: 0.8550  loss_cls: 0.4166  loss_bbox: 0.4384
+2026/04/22 16:23:15 - mmengine - INFO - Epoch(train) [6][ 740/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:08:17  time: 2.2843  data_time: 0.2529  loss: 0.8126  loss_cls: 0.3895  loss_bbox: 0.4231
+2026/04/22 16:24:04 - mmengine - INFO - Epoch(train) [6][ 760/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:07:39  time: 2.3968  data_time: 0.2726  loss: 0.8545  loss_cls: 0.4201  loss_bbox: 0.4344
+2026/04/22 16:24:50 - mmengine - INFO - Epoch(train) [6][ 780/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:07:01  time: 2.3706  data_time: 0.2549  loss: 0.8383  loss_cls: 0.4153  loss_bbox: 0.4230
+2026/04/22 16:25:24 - mmengine - INFO - Epoch(train) [6][ 800/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:06:23  time: 2.1409  data_time: 0.2011  loss: 0.8672  loss_cls: 0.4359  loss_bbox: 0.4313
+2026/04/22 16:25:58 - mmengine - INFO - Epoch(train) [6][ 820/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:05:44  time: 1.7778  data_time: 0.1691  loss: 0.8730  loss_cls: 0.4345  loss_bbox: 0.4384
+2026/04/22 16:26:32 - mmengine - INFO - Epoch(train) [6][ 840/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:05:06  time: 1.6940  data_time: 0.1665  loss: 0.8404  loss_cls: 0.4060  loss_bbox: 0.4344
+2026/04/22 16:27:09 - mmengine - INFO - Epoch(train) [6][ 860/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:04:28  time: 1.7618  data_time: 0.1846  loss: 0.8309  loss_cls: 0.4092  loss_bbox: 0.4216
+2026/04/22 16:27:42 - mmengine - INFO - Epoch(train) [6][ 880/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:03:49  time: 1.7383  data_time: 0.1777  loss: 0.8958  loss_cls: 0.4590  loss_bbox: 0.4369
+2026/04/22 16:28:40 - mmengine - INFO - Epoch(train) [6][ 900/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:03:11  time: 2.2202  data_time: 0.2070  loss: 0.9100  loss_cls: 0.4627  loss_bbox: 0.4472
+2026/04/22 16:29:24 - mmengine - INFO - Epoch(train) [6][ 920/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:02:33  time: 2.3598  data_time: 0.2258  loss: 0.8463  loss_cls: 0.4162  loss_bbox: 0.4301
+2026/04/22 16:29:57 - mmengine - INFO - Epoch(train) [6][ 940/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:01:55  time: 2.2655  data_time: 0.2241  loss: 0.8152  loss_cls: 0.3921  loss_bbox: 0.4231
+2026/04/22 16:30:31 - mmengine - INFO - Epoch(train) [6][ 960/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:01:16  time: 1.7730  data_time: 0.1787  loss: 0.8013  loss_cls: 0.3784  loss_bbox: 0.4229
+2026/04/22 16:31:04 - mmengine - INFO - Epoch(train) [6][ 980/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:00:38  time: 1.6686  data_time: 0.1666  loss: 0.8103  loss_cls: 0.3807  loss_bbox: 0.4295
+2026/04/22 16:31:39 - mmengine - INFO - Exp name: rtmdet_tiny_egohands_20260422_130735
+2026/04/22 16:31:39 - mmengine - INFO - Epoch(train) [6][1000/1000]  base_lr: 4.0000e-03 lr: 4.0000e-03  eta: 0:00:00  time: 1.6903  data_time: 0.1730  loss: 0.7602  loss_cls: 0.3520  loss_bbox: 0.4083
+2026/04/22 16:31:39 - mmengine - INFO - Saving checkpoint at 6 epochs
+2026/04/22 16:31:47 - mmengine - INFO - Epoch(val) [6][ 20/400]    eta: 0:02:09  time: 0.3259  data_time: 0.0162  
+2026/04/22 16:31:55 - mmengine - INFO - Epoch(val) [6][ 40/400]    eta: 0:02:05  time: 0.3393  data_time: 0.0216  
+2026/04/22 16:32:01 - mmengine - INFO - Epoch(val) [6][ 60/400]    eta: 0:01:57  time: 0.3463  data_time: 0.0243  
+2026/04/22 16:32:08 - mmengine - INFO - Epoch(val) [6][ 80/400]    eta: 0:01:50  time: 0.3430  data_time: 0.0246  
+2026/04/22 16:32:15 - mmengine - INFO - Epoch(val) [6][100/400]    eta: 0:01:42  time: 0.3345  data_time: 0.0247  
+2026/04/22 16:32:21 - mmengine - INFO - Epoch(val) [6][120/400]    eta: 0:01:34  time: 0.3353  data_time: 0.0231  
+2026/04/22 16:32:28 - mmengine - INFO - Epoch(val) [6][140/400]    eta: 0:01:27  time: 0.3267  data_time: 0.0220  
+2026/04/22 16:32:34 - mmengine - INFO - Epoch(val) [6][160/400]    eta: 0:01:20  time: 0.3259  data_time: 0.0216  
+2026/04/22 16:32:41 - mmengine - INFO - Epoch(val) [6][180/400]    eta: 0:01:13  time: 0.3262  data_time: 0.0228  
+2026/04/22 16:32:47 - mmengine - INFO - Epoch(val) [6][200/400]    eta: 0:01:06  time: 0.3243  data_time: 0.0226  
+2026/04/22 16:32:54 - mmengine - INFO - Epoch(val) [6][220/400]    eta: 0:00:59  time: 0.3216  data_time: 0.0213  
+2026/04/22 16:33:00 - mmengine - INFO - Epoch(val) [6][240/400]    eta: 0:00:53  time: 0.3264  data_time: 0.0206  
+2026/04/22 16:33:08 - mmengine - INFO - Epoch(val) [6][260/400]    eta: 0:00:46  time: 0.3442  data_time: 0.0202  
+2026/04/22 16:33:14 - mmengine - INFO - Epoch(val) [6][280/400]    eta: 0:00:40  time: 0.3504  data_time: 0.0215  
+2026/04/22 16:33:21 - mmengine - INFO - Epoch(val) [6][300/400]    eta: 0:00:33  time: 0.3490  data_time: 0.0212  
+2026/04/22 16:33:28 - mmengine - INFO - Epoch(val) [6][320/400]    eta: 0:00:26  time: 0.3412  data_time: 0.0212  
+2026/04/22 16:33:35 - mmengine - INFO - Epoch(val) [6][340/400]    eta: 0:00:20  time: 0.3359  data_time: 0.0207  
+2026/04/22 16:33:41 - mmengine - INFO - Epoch(val) [6][360/400]    eta: 0:00:13  time: 0.3353  data_time: 0.0213  
+2026/04/22 16:33:48 - mmengine - INFO - Epoch(val) [6][380/400]    eta: 0:00:06  time: 0.3307  data_time: 0.0208  
+2026/04/22 16:33:55 - mmengine - INFO - Epoch(val) [6][400/400]    eta: 0:00:00  time: 0.3348  data_time: 0.0215  
+2026/04/22 16:33:57 - mmengine - INFO - Evaluating bbox...
+2026/04/22 16:34:00 - mmengine - INFO - bbox_mAP_copypaste: 0.532 0.881 0.595 0.000 0.031 0.554
+2026/04/22 16:34:00 - mmengine - INFO - Epoch(val) [6][400/400]    egohands/bbox_mAP: 0.5320  egohands/bbox_mAP_50: 0.8810  egohands/bbox_mAP_75: 0.5950  egohands/bbox_mAP_s: 0.0000  egohands/bbox_mAP_m: 0.0310  egohands/bbox_mAP_l: 0.5540  data_time: 0.0220  time: 0.3351
+2026/04/22 16:34:00 - mmengine - INFO - The previous best checkpoint E:\RedBook\work_dirs\rtmdet_tiny_egohands_2000_6ep\best_egohands_bbox_mAP_epoch_4.pth is removed
+2026/04/22 16:34:01 - mmengine - INFO - The best checkpoint with 0.5320 egohands/bbox_mAP at 6 epoch is saved to best_egohands_bbox_mAP_epoch_6.pth.
