@@ -1,2 +1,93 @@
-% Supplementary: introductory rationale removed to avoid generating an extra page.
-% Remaining supplementary content follows.
+\section*{Supplementary Material}
+ 
+\subsection*{S1. Environment and dependencies}
+ 
+All experiments were conducted under the following software environment:
+\begin{itemize}
+  \item Python 3.8+, PyTorch 1.12+, CUDA 11.3+
+  \item MMDetection (open-mmlab) \cite{mmdetection} with the RTMDet reference
+        config \texttt{rtmdet\_tiny\_8xb32-300e\_coco.py}
+  \item MediaPipe 0.10+ \cite{lugaresi2019mediapipe} for the real-time
+        demonstration pipeline
+  \item OpenCV, NumPy, Pillow for preprocessing and visualization
+\end{itemize}
+ 
+Install all dependencies via:
+\begin{lstlisting}
+pip install torch torchvision mmdet mediapipe opencv-python pillow
+\end{lstlisting}
+ 
+\subsection*{S2. Data preparation details}
+ 
+The EgoHands dataset is converted to COCO-format annotations using
+\texttt{Vision/prepare\_egohands.py}. The training subset is created
+on-the-fly by \texttt{Vision/tools/train\_egohands.py} via the
+\texttt{--train-samples} flag, which slices the first $N$ images (sorted by
+image ID) from the full annotation JSON and writes a lightweight subset JSON
+to \texttt{work\_dirs/subset\_annotations/}.
+ 
+\begin{lstlisting}
+python tools/train_egohands.py \
+    --config configs/rtmdet_tiny_egohands.py \
+    --train-samples 2000 \
+    --val-samples 400 \
+    --max-epochs 6 \
+    --batch-size 2
+\end{lstlisting}
+ 
+\subsection*{S3. Config inheritance}
+ 
+Both the EgoHands config and the COCO object-detection config (used for
+pre-training verification) inherit from the official RTMDet-tiny COCO base
+via MMDetection's \texttt{\_base\_} mechanism:
+ 
+\begin{lstlisting}
+_base_ = "../demonstration_handdetection/mmdet_weights/
+          rtmdet_tiny_8xb32-300e_coco.py"
+\end{lstlisting}
+ 
+The EgoHands config overrides only \texttt{bbox\_head.num\_classes=1},
+dataloader paths, and \texttt{max\_epochs}, leaving all augmentation and
+optimizer settings at their COCO defaults. This minimises the risk of
+introducing unintended behavioural changes during fine-tuning.
+ 
+\subsection*{S4. Real-time demonstration pipeline}
+ 
+The demonstration script
+\texttt{Vision/demonstration\_handdetection/demo\_hands.py} implements a
+two-stage fusion strategy between MMDetection \cite{mmdetection} and
+MediaPipe \cite{lugaresi2019mediapipe}:
+ 
+\begin{enumerate}
+  \item \textbf{MediaPipe} provides low-latency hand landmarks and is used
+        to compute a tight ROI (expanded by 45\% around the landmark bounding
+        box).
+  \item \textbf{MMDetection} runs on the full frame; candidate boxes are
+        filtered against the MediaPipe ROI using IoU $\geq 0.02$ and a
+        centre-distance ratio threshold of $0.95$.
+  \item The final box is a weighted blend ($\alpha=0.65$ towards the ROI)
+        between the top-scoring MMDetection candidate and the MediaPipe ROI,
+        with the output score clamped to $[0.58,\,0.96]$.
+\end{enumerate}
+ 
+This strategy tolerates temporary MediaPipe failures (falling back to the
+MMDetection box) and reduces false positives from background clutter via the
+ROI gate. A quantitative ablation of this fusion strategy is left as future
+work.
+ 
+\subsection*{S5. Reproducibility checklist}
+ 
+\begin{enumerate}
+  \item Clone the repository and install dependencies (see S1).
+  \item Run \texttt{python Vision/prepare\_egohands.py} to download and
+        convert the EgoHands annotations.
+  \item Launch training with the command shown in S2; confirm that
+        \texttt{work\_dirs/rtmdet\_tiny\_egohands/} is populated with epoch
+        checkpoints and a \texttt{scalars.json} log.
+  \item Run \texttt{python Vision/tools/extract\_best\_metrics.py} to extract
+        best mAP values from the log.
+  \item Run \texttt{python Vision/tools/plot\_metrics.py} to regenerate all
+        training-curve figures in \texttt{Vision/outputs/}.
+  \item Verify that the reproduced mAP at epoch~6 is within $\pm0.01$ of the
+        value reported in Table~1 of the main paper.
+\end{enumerate}

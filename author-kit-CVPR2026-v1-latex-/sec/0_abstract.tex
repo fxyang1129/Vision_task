@@ -1,5 +1,5 @@
 \begin{abstract}
-We present a lightweight hand detection system for egocentric gesture recognition based on the RTMDet backbone. Building on a compact training recipe and careful subset selection of the EgoHands dataset, our method achieves competitive bounding-box performance while remaining suitable for real-time deployment on resource-constrained platforms. We describe model adaptations, data preparation, and a concise training protocol that emphasizes fast convergence and stable localization. Experiments on egocentric subsets demonstrate that the proposed setup attains high mAP within a short training budget; qualitative results show robust detection under occlusion and motion. The code, training curves, and selected checkpoints used in this study are available in the project repository.
-
+We present a lightweight hand detection system for egocentric gesture recognition based on the RTMDet backbone. Building on a compact training recipe and careful subset selection of the EgoHands dataset, our method achieves competitive bounding-box performance while remaining suitable for real-time inference on commodity hardware. We leverage COCO-pretrained weights for fast convergence, apply standard augmentations, and evaluate under a short epoch budget to simulate practical deployment constraints.
+ 
 In our experiments the lightweight RTMDet variant reaches an mAP of approximately 0.52 under a 6-epoch budget on the curated EgoHands subset, demonstrating the approach's suitability for rapid prototyping and further downstream gesture modules.
 \end{abstract}

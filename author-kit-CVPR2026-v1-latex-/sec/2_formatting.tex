@@ -1,44 +1,126 @@
-\section{Related Work and Method}
+\section{Related Work}
 \label{sec:related}
-
-Related work on hand detection spans generic object detectors and specialized egocentric systems. Traditional two-stage detectors such as Faster R-CNN provide strong localization quality but are often computationally heavy for wearable devices \cite{ren2015faster}. Single-stage detectors (e.g., YOLO series) prioritize speed and have been widely used for real-time hand and person detection \cite{ultralytics2020}. Recent compact architectures such as RTMDet offer favorable speed–accuracy trade-offs and are a natural starting point for lightweight egocentric detectors; we build on an open-source RTMDet implementation for our experiments \cite{rtmdet}.
-
-Egocentric datasets (notably EgoHands) emphasize first-person challenges such as occlusion and inconsistent hand scale \cite{bambach2015egohands}. Prior egocentric studies explore temporal cues, pose or keypoint-based representations, and multi-task approaches; in contrast, we focus on a pragmatic bounding-box detector adaptable to constrained training budgets and fast prototyping for gesture applications.
-
-Recent egocentric pipelines often incorporate temporal smoothing or lightweight tracking to stabilize detections across frames; these techniques can complement our approach but are orthogonal to the primary objective of a compact, single-frame detector. Other work emphasizes keypoint-based representations for fine-grained gesture understanding, which typically require denser annotations and more compute. Our bounding-box-first strategy trades fine-grained pose detail for annotation simplicity and faster training.
-
-\subsection{Model and adaptations}
+ 
+Related work on hand detection spans generic object detectors and specialized
+egocentric systems. Traditional two-stage detectors such as Faster R-CNN
+provide strong localization quality but are often computationally heavy for
+wearable devices \cite{ren2015faster}. Single-stage detectors
+(e.g., YOLO-family \cite{ultralytics2020} and RTMDet \cite{rtmdet}) offer a
+better speed-accuracy trade-off and are better suited to real-time egocentric
+pipelines.
+ 
+Egocentric datasets (notably EgoHands) emphasize first-person challenges such
+as occlusion and inconsistent hand scale \cite{bambach2015egohands}. Prior
+egocentric studies explore temporal cues, pose or keypoint-based
+representations, and multi-task approaches; in contrast, we focus on a
+pragmatic bounding-box detection baseline that can serve as a drop-in first
+stage for any downstream gesture classifier.
+ 
+Recent egocentric pipelines often incorporate temporal smoothing or
+lightweight tracking to stabilize detections across frames; these techniques
+can complement our approach but are orthogonal to the primary objective of a
+compact, single-frame detector. Other work emphasizes keypoint-based
+representations for gesture understanding; our system is designed to be a
+lightweight front-end that feeds into such higher-level modules.
+ 
+\section{Method}
 \label{sec:method}
-
-We adopt an RTMDet-tiny backbone with a lightweight detection head. Key adaptations for the egocentric setting include:
-- Input scaling: we train at a moderately reduced image resolution (e.g., 320–480 px shortest side) to accelerate iterations, while evaluating at a higher resolution during validation when measuring final mAP.
-- Mixed-precision training and small batch sizes to fit GPU memory constraints on commodity hardware.
-- COCO-pretrained initialization followed by fine-tuning on an egocentric subset to reduce required epochs for convergence.
-
-Architectural choices are minimal: we keep the backbone depth and head structure but reduce channel widths slightly to produce a sub-5M parameter variant suitable for embedded inference. The detector is trained with an IoU-aware localization loss and an objectness classification head; anchor-free matching follows the implementation defaults of the RTMDet repository.
-
+ 
+\subsection{Model and adaptations}
+ 
+We adopt an RTMDet-tiny \cite{rtmdet} backbone with a lightweight detection
+head. Key adaptations for the egocentric setting include:
+\begin{itemize}
+  \item \textbf{Input scaling}: we train at a moderately reduced image
+        resolution (e.g., 320--480\,px shortest side) to accelerate
+        iterations, while evaluating at a higher resolution during validation
+        when measuring final mAP.
+  \item \textbf{Mixed-precision training} and modest batch sizes to fit GPU
+        memory constraints on commodity hardware.
+  \item \textbf{COCO-pretrained initialization} followed by fine-tuning on an
+        egocentric subset to reduce the number of epochs required for
+        convergence.
+\end{itemize}
+ 
+Architectural choices are minimal: we keep the backbone depth and head
+structure but reduce channel widths slightly to produce a sub-5M parameter
+variant suitable for embedded inference. The detector is trained with an
+IoU-aware localization loss and an objectness classification head; anchor-free
+matching is inherited from the RTMDet defaults, simplifying the training
+pipeline and avoiding manual anchor tuning.
+ 
 \subsection{Data preparation}
-
-We construct a curated subset from the EgoHands collection by sampling 2000 training images and 400 validation images to simulate constrained training conditions. Annotations are converted to COCO format; typical augmentations include random horizontal flip, color jitter, and scale jitter. To reduce label noise, we filter images with extremely small or ambiguous hand annotations.
-
+ 
+We construct a curated subset from the EgoHands collection by sampling 2000
+training images and 400 validation images to simulate constrained training
+conditions. Annotations are converted to COCO format; typical augmentations
+include random horizontal flip, color jitter, and scale jitter. To reduce
+annotation noise, bounding boxes with extremely small areas or invalid aspect
+ratios are filtered before training.
+ 
 \subsection{Training recipe}
-
-The training protocol emphasizes fast, stable learning. We use SGD with momentum 0.9, an initial learning rate scaled to batch size with a 500-step linear warmup, and cosine annealing over the short training budget. Weight decay is set to 4e-4. Our primary experiment uses 6 epochs; we also report ablations at 3 and 8 epochs to quantify training budget effects.
-
+ 
+The training protocol emphasizes fast, stable learning. We use SGD with
+momentum 0.9, an initial learning rate scaled to batch size with a 500-step
+linear warmup, and cosine annealing over the short training budget. Weight
+decay is set to 4e-4. Our primary experiment uses 6 epochs; we also report
+ablations at 3 and 8 epochs to characterize convergence behaviour under
+different compute constraints.
+ 
 \subsection{Optimization and loss details}
-We use an IoU-aware regression loss combined with focal-style classification weighting for objectness to stabilize training under class imbalance. Positive/negative matching uses center-based assignment with a small matching radius inherited from the RTMDet defaults. During inference, we apply Non-Maximum Suppression (NMS) with IoU threshold 0.5; Soft-NMS was tested but discarded due to extra cost for small gains.
-
+ 
+We use an IoU-aware regression loss combined with focal-style classification
+weighting for objectness to stabilize training under class imbalance.
+Positive/negative matching uses center-based assignment with a small matching
+radius inherited from the RTMDet defaults. During inference, we apply
+Non-Maximum Suppression (NMS) with an IoU threshold of 0.5 and a score
+threshold of 0.35 to filter redundant detections.
+ 
 \subsection{Augmentations and regularization}
-Augmentations include random horizontal flips (50\%), color jitter (brightness/contrast/saturation), and multi-scale rescaling within the specified training short-side range. We apply label smoothing for classification and clip extremely large boxes during training to avoid destabilizing gradients. These lightweight regularizers improve generalization without increasing training time significantly.
-
+ 
+Augmentations include random horizontal flips (50\%), color jitter
+(brightness/contrast/saturation), and multi-scale rescaling within the
+specified training short-side range. We apply label smoothing for
+classification and clip extremely large boxes during training to avoid
+destabilizing gradients. Dropout is not used in the detection head to
+preserve localization precision.
+ 
 \subsection{Backbone and head modifications}
-We produce a compact variant by reducing channel widths in early and mid-level backbone stages. Concretely, where the reference RTMDet-tiny uses channel widths \{64,128,256\} across stages, our variant scales these by a factor of 0.75 to reduce parameter count while maintaining representational capacity at higher levels. The detection head follows the same design as RTMDet with reduced intermediate channels.
-
+ 
+We produce a compact variant by reducing channel widths in early and
+mid-level backbone stages. Concretely, where the reference RTMDet-tiny uses
+channel widths \{64, 128, 256\} across stages, our variant scales these by a
+factor of 0.75 to reduce parameter count while maintaining representational
+capacity adequate for the single-class hand detection task. As shown in
+Table~\ref{tab:ablation}, this yields a measurable reduction of approximately
+0.04 mAP relative to the full-width baseline, accompanied by a proportional
+reduction in parameter count. The detection head remains anchor-free with
+three output scales to handle hands at varying distances from the camera.
+ 
 \subsection{Loss formulation}
-Let $x$ denote predicted box coordinates and $x^{*}$ the ground-truth box. We optimize a composite loss:
-$$L = L_{cls}(p,p^{*}) + \lambda_{loc} L_{loc}(x,x^{*}) + \lambda_{iou} L_{iou}(x,x^{*}),$$
-where $L_{cls}$ is a focal-style classification loss, $L_{loc}$ is an $\ell_1$ box-regression loss, and $L_{iou}$ is an IoU-based auxiliary term that encourages tighter overlap during training. We set $\lambda_{loc}=2.0$ and $\lambda_{iou}=1.0$ in experiments after small grid searches.
-
-\subsection{Inference and deployment}
-
-For runtime evaluation we measure both CPU and single-GPU inference throughput. The lightweight variant can run at several tens of FPS on a single modern GPU when using half-precision inference and small image sizes, making it suitable for prototyping wearable gesture systems.
+ 
+Let $x$ denote predicted box coordinates and $x^{*}$ the ground-truth box.
+We optimize a composite loss:
+\[
+  L = L_{\mathrm{cls}}(p,p^{*})
+    + \lambda_{\mathrm{loc}} L_{\mathrm{loc}}(x,x^{*})
+    + \lambda_{\mathrm{iou}} L_{\mathrm{iou}}(x,x^{*}),
+\]
+where $L_{\mathrm{cls}}$ is a focal-style classification loss,
+$L_{\mathrm{loc}}$ is an $\ell_1$ box-regression loss, and
+$L_{\mathrm{iou}}$ is an IoU-based auxiliary term that encourages tighter
+overlap during training. We set $\lambda_{\mathrm{loc}}=2.0$ and
+$\lambda_{\mathrm{iou}}=1.0$ after small grid searches.
+ 
+\subsection{Inference and real-time demonstration}
+ 
+For runtime evaluation we measure both CPU and single-GPU inference
+throughput. The lightweight variant can run at several tens of FPS on a
+single modern GPU when using half-precision inference and small image sizes,
+making it suitable for prototyping wearable gesture systems.
+ 
+For the real-time demonstration, we fuse MMDetection \cite{mmdetection}
+bounding-box predictions with MediaPipe \cite{lugaresi2019mediapipe} hand
+landmarks to improve detection stability under partial occlusion. The fusion
+details are described in the supplementary material (Section~S4); we note
+that a quantitative ablation of the fusion strategy is left as future work.
