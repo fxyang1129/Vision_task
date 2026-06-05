@@ -42,8 +42,10 @@ pre-training verification) inherit from the official RTMDet-tiny COCO base
 via MMDetection's \texttt{\_base\_} mechanism:
  
 \begin{lstlisting}
-_base_ = "../demonstration_handdetection/mmdet_weights/
-          rtmdet_tiny_8xb32-300e_coco.py"
+_base_ = (
+    "../demonstration_handdetection/mmdet_weights/"
+    "rtmdet_tiny_8xb32-300e_coco.py"
+)
 \end{lstlisting}
  
 The EgoHands config overrides only \texttt{bbox\_head.num\_classes=1},
